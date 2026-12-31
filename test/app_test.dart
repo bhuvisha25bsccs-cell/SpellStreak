@@ -3,6 +3,8 @@ import 'package:spellstreak/app/app.dart';
 import 'package:spellstreak/features/auth/domain/auth_account.dart';
 import 'package:spellstreak/features/auth/domain/auth_service.dart';
 import 'package:spellstreak/features/practice/domain/entities/practice_word.dart';
+import 'package:spellstreak/features/profile/domain/child_profile.dart';
+import 'package:spellstreak/features/profile/domain/profile_repository.dart';
 
 class _FakeAuthService implements AuthService {
   const _FakeAuthService({this.account});
@@ -41,6 +43,37 @@ class _FakeAuthService implements AuthService {
 
   @override
   Future<void> logout() async {}
+
+  @override
+  Future<List<AuthAccount>> linkedChildren(String guardianId) async => [];
+}
+
+class _FakeProfileRepository implements ProfileRepository {
+  const _FakeProfileRepository();
+
+  @override
+  Future<List<AuthAccount>> linkedChildren(AuthAccount guardian) async => [];
+
+  @override
+  Future<ChildProfile> loadProfile({
+    required AuthAccount requester,
+    required String targetAccountId,
+  }) async => ChildProfile(
+    accountId: targetAccountId,
+    name: requester.name,
+    avatar: 'smile',
+    details: '',
+    grade: 1,
+    focus: LearningFocus.mixed,
+    difficulty: LearningDifficulty.easy,
+    dailyGoal: 5,
+  );
+
+  @override
+  Future<void> saveProfile({
+    required AuthAccount requester,
+    required ChildProfile profile,
+  }) async {}
 }
 
 const _testAccount = AuthAccount(
@@ -55,6 +88,7 @@ void main() {
     await tester.pumpWidget(
       const SpellStreakApp(
         authService: _FakeAuthService(account: _testAccount),
+        profileRepository: _FakeProfileRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -68,6 +102,7 @@ void main() {
     await tester.pumpWidget(
       const SpellStreakApp(
         authService: _FakeAuthService(account: _testAccount),
+        profileRepository: _FakeProfileRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -89,6 +124,7 @@ void main() {
     await tester.pumpWidget(
       const SpellStreakApp(
         authService: _FakeAuthService(account: _testAccount),
+        profileRepository: _FakeProfileRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -114,7 +150,10 @@ void main() {
 
   testWidgets('auth page validates required fields', (tester) async {
     await tester.pumpWidget(
-      const SpellStreakApp(authService: _FakeAuthService()),
+      const SpellStreakApp(
+        authService: _FakeAuthService(),
+        profileRepository: _FakeProfileRepository(),
+      ),
     );
     await tester.pumpAndSettle();
 

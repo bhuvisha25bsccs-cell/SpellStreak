@@ -111,6 +111,15 @@ class LocalAuthService implements AuthService {
   @override
   Future<void> logout() => _storage.delete(key: _sessionKey);
 
+  @override
+  Future<List<AuthAccount>> linkedChildren(String guardianId) async {
+    final accounts = await _readAccounts();
+    return [
+      for (final account in accounts.values)
+        if (account.isChild && account.guardianId == guardianId) account,
+    ];
+  }
+
   Future<Map<String, AuthAccount>> _readAccounts() async {
     final records = await _readCredentialRecords();
     return {

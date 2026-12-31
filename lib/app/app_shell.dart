@@ -5,13 +5,20 @@ import '../features/auth/domain/auth_account.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/practice/presentation/practice_page.dart';
 import '../features/profile/presentation/profile_page.dart';
+import '../features/profile/domain/profile_repository.dart';
 import '../features/streaks/presentation/streaks_page.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.account, required this.onLogout});
+  const AppShell({
+    super.key,
+    required this.account,
+    required this.onLogout,
+    required this.profileRepository,
+  });
 
   final AuthAccount account;
   final Future<void> Function() onLogout;
+  final ProfileRepository profileRepository;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -56,7 +63,11 @@ class _AppShellState extends State<AppShell> {
           const PracticePage(),
           const GamesPage(),
           const StreaksPage(),
-          ProfilePage(account: widget.account, onLogout: widget.onLogout),
+          ProfilePage(
+            account: widget.account,
+            onLogout: widget.onLogout,
+            repository: widget.profileRepository,
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(

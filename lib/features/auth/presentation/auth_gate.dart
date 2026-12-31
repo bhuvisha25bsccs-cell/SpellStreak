@@ -1,26 +1,37 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_shell.dart';
+import '../../profile/data/local_profile_repository.dart';
+import '../../profile/domain/profile_repository.dart';
 import '../domain/auth_account.dart';
 import '../domain/auth_service.dart';
 import 'auth_page.dart';
 
 class AuthGate extends StatefulWidget {
-  const AuthGate({super.key, required this.authService});
+  const AuthGate({
+    super.key,
+    required this.authService,
+    this.profileRepository,
+  });
 
   final AuthService authService;
+  final ProfileRepository? profileRepository;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
 }
 
 class _AuthGateState extends State<AuthGate> {
+  late final ProfileRepository _profileRepository;
   AuthAccount? _account;
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
+    _profileRepository =
+        widget.profileRepository ??
+        LocalProfileRepository(authService: widget.authService);
     _restore();
   }
 
@@ -51,6 +62,10 @@ class _AuthGateState extends State<AuthGate> {
         onAuth: (account) => setState(() => _account = account),
       );
     }
-    return AppShell(account: account, onLogout: _logout);
+    return AppShell(
+      account: account,
+      onLogout: _logout,
+      profileRepository: _profileRepository,
+    );
   }
 }

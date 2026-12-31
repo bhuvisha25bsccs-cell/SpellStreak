@@ -15,6 +15,7 @@ abstract interface class AuthService {
     required String password,
     required AuthRole role,
   });
+  Future<List<AuthAccount>> linkedChildren(String guardianId);
   Future<void> logout();
 }
 

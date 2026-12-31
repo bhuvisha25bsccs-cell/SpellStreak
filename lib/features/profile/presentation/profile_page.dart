@@ -6,125 +6,462 @@ import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/playful_card.dart';
 import '../../../core/widgets/playful_icon.dart';
 import '../../auth/domain/auth_account.dart';
+import '../domain/child_profile.dart';
+import '../domain/profile_repository.dart';
 
-class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key, required this.account, required this.onLogout});
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({
+    super.key,
+    required this.account,
+    required this.onLogout,
+    required this.repository,
+  });
 
   final AuthAccount account;
   final Future<void> Function() onLogout;
+  final ProfileRepository repository;
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  ChildProfile? _ownProfile;
+  List<AuthAccount> _linkedChildren = [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      if (widget.account.isChild) {
+        final profile = await widget.repository.loadProfile(
+          requester: widget.account,
+          targetAccountId: widget.account.id,
+        );
+        if (!mounted) return;
+        setState(() {
+          _ownProfile = profile;
+          _loading = false;
+        });
+      } else {
+        final children = await widget.repository.linkedChildren(widget.account);
+        if (!mounted) return;
+        setState(() {
+          _linkedChildren = children;
+          _loading = false;
+        });
+      }
+    } on ProfilePermissionException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.message;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _save(ChildProfile profile) async {
+    await widget.repository.saveProfile(
+      requester: widget.account,
+      profile: profile,
+    );
+    if (!mounted) return;
+    setState(() {
+      if (widget.account.isChild) _ownProfile = profile;
+    });
+  }
+
+  Future<void> _manageChild(AuthAccount child) async {
+    final profile = await widget.repository.loadProfile(
+      requester: widget.account,
+      targetAccountId: child.id,
+    );
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xxl),
+            child: _ProfileEditor(
+              profile: profile,
+              onSave: (updated) async {
+                await _save(updated);
+                if (mounted) Navigator.pop(context);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return AppPage(
       title: 'Profile',
-      subtitle: 'Your spelling adventure',
+      subtitle: widget.account.isChild
+          ? 'Your spelling adventure'
+          : 'Manage linked learner profiles',
       icon: Icons.face_rounded,
-      child: Column(
-        children: [
-          PlayfulCard(
-            color: colors.primaryContainer,
-            child: Row(
-              children: [
-                const PlayfulIcon(
-                  icon: Icons.sentiment_satisfied_rounded,
-                  background: AppTheme.sunnyYellow,
+      child: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+          ? Text(_error!, style: TextStyle(color: colors.error))
+          : widget.account.isChild
+          ? _ChildProfileContent(
+              account: widget.account,
+              profile: _ownProfile!,
+              onSave: _save,
+              onLogout: widget.onLogout,
+            )
+          : _GuardianProfileContent(
+              account: widget.account,
+              children: _linkedChildren,
+              onManage: _manageChild,
+              onLogout: widget.onLogout,
+            ),
+    );
+  }
+}
+
+class _ChildProfileContent extends StatelessWidget {
+  const _ChildProfileContent({
+    required this.account,
+    required this.profile,
+    required this.onSave,
+    required this.onLogout,
+  });
+
+  final AuthAccount account;
+  final ChildProfile profile;
+  final Future<void> Function(ChildProfile) onSave;
+  final Future<void> Function() onLogout;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ProfileHeader(
+          name: profile.name,
+          avatar: profile.avatar,
+          subtitle: '${account.role.label} • Grade ${profile.grade}',
+        ),
+        const SizedBox(height: AppSpacing.xxl),
+        _ProfileEditor(profile: profile, onSave: onSave),
+        const SizedBox(height: AppSpacing.xxl),
+        FilledButton.icon(
+          onPressed: onLogout,
+          icon: const Icon(Icons.logout_rounded),
+          label: const Text('Logout'),
+        ),
+      ],
+    );
+  }
+}
+
+class _GuardianProfileContent extends StatelessWidget {
+  const _GuardianProfileContent({
+    required this.account,
+    required this.children,
+    required this.onManage,
+    required this.onLogout,
+  });
+
+  final AuthAccount account;
+  final List<AuthAccount> children;
+  final Future<void> Function(AuthAccount) onManage;
+  final Future<void> Function() onLogout;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ProfileHeader(
+          name: account.name,
+          avatar: 'guardian',
+          subtitle: account.role.label,
+        ),
+        const SizedBox(height: AppSpacing.xxl),
+        Text(
+          'Linked child profiles',
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        if (children.isEmpty)
+          const PlayfulCard(
+            child: Text(
+              'No linked child accounts yet. A child can register using your guardian email and password.',
+            ),
+          )
+        else
+          for (final child in children) ...[
+            PlayfulCard(
+              child: ListTile(
+                leading: const PlayfulIcon(
+                  icon: Icons.face_rounded,
+                  background: AppTheme.skyBlue,
                   foreground: AppTheme.ink,
-                  size: 72,
-                  iconSize: 40,
                 ),
-                const SizedBox(width: AppSpacing.lg),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        account.name,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: colors.onPrimaryContainer,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        '${account.role.label} • Level 1',
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: colors.onPrimaryContainer),
-                      ),
-                    ],
+                title: Text(child.name),
+                subtitle: Text(child.email),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => onManage(child),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+        const SizedBox(height: AppSpacing.xxl),
+        FilledButton.icon(
+          onPressed: onLogout,
+          icon: const Icon(Icons.logout_rounded),
+          label: const Text('Logout'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({
+    required this.name,
+    required this.avatar,
+    required this.subtitle,
+  });
+
+  final String name;
+  final String avatar;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return PlayfulCard(
+      color: colors.primaryContainer,
+      child: Row(
+        children: [
+          PlayfulIcon(
+            icon: _avatarIcon(avatar),
+            background: AppTheme.sunnyYellow,
+            foreground: AppTheme.ink,
+            size: 72,
+            iconSize: 40,
+          ),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: colors.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
                   ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  subtitle,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: colors.onPrimaryContainer),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.xxl),
-          const Row(
-            children: [
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.auto_awesome_rounded,
-                  value: '0',
-                  label: 'Words learned',
-                ),
-                const SizedBox(height: AppSpacing.xxl),
-                FilledButton.icon(
-                  onPressed: onLogout,
-                  icon: const Icon(Icons.logout_rounded),
-                  label: const Text('Logout'),
-                ),
-              ),
-              SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.star_rounded,
-                  value: '0',
-                  label: 'Stars earned',
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
   }
 }
 
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.icon,
-    required this.value,
-    required this.label,
-  });
+class _ProfileEditor extends StatefulWidget {
+  const _ProfileEditor({required this.profile, required this.onSave});
 
-  final IconData icon;
-  final String value;
-  final String label;
+  final ChildProfile profile;
+  final Future<void> Function(ChildProfile) onSave;
+
+  @override
+  State<_ProfileEditor> createState() => _ProfileEditorState();
+}
+
+class _ProfileEditorState extends State<_ProfileEditor> {
+  late final TextEditingController _name;
+  late final TextEditingController _details;
+  late String _avatar;
+  late int _grade;
+  late LearningFocus _focus;
+  late LearningDifficulty _difficulty;
+  late int _dailyGoal;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _name = TextEditingController(text: widget.profile.name);
+    _details = TextEditingController(text: widget.profile.details);
+    _avatar = widget.profile.avatar;
+    _grade = widget.profile.grade;
+    _focus = widget.profile.focus;
+    _difficulty = widget.profile.difficulty;
+    _dailyGoal = widget.profile.dailyGoal;
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _details.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_name.text.trim().isEmpty) return;
+    setState(() => _saving = true);
+    await widget.onSave(
+      widget.profile.copyWith(
+        name: _name.text.trim(),
+        avatar: _avatar,
+        details: _details.text.trim(),
+        grade: _grade,
+        focus: _focus,
+        difficulty: _difficulty,
+        dailyGoal: _dailyGoal,
+      ),
+    );
+    if (mounted) setState(() => _saving = false);
+  }
 
   @override
   Widget build(BuildContext context) {
     return PlayfulCard(
-      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PlayfulIcon(
-            icon: icon,
-            background: AppTheme.skyBlue,
-            foreground: AppTheme.ink,
-          ),
-          const SizedBox(height: AppSpacing.md),
           Text(
-            value,
-            style: Theme.of(context).textTheme.headlineSmall
+            'Child profile',
+            style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.xxl),
+          TextField(
+            controller: _name,
+            decoration: const InputDecoration(labelText: 'Child name'),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          TextField(
+            controller: _details,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'Details',
+              hintText: 'Interests, learning notes...',
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xxl),
           Text(
-            label,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
+            'Avatar',
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Wrap(
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.lg,
+            children: [
+              for (final avatar in ['smile', 'star', 'rocket', 'book'])
+                ChoiceChip(
+                  label: Icon(_avatarIcon(avatar)),
+                  selected: _avatar == avatar,
+                  onSelected: (_) => setState(() => _avatar = avatar),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          DropdownButtonFormField<int>(
+            initialValue: _grade,
+            decoration: const InputDecoration(labelText: 'Grade'),
+            items: [
+              for (var grade = 1; grade <= 10; grade++)
+                DropdownMenuItem(value: grade, child: Text('Grade $grade')),
+            ],
+            onChanged: (value) => setState(() => _grade = value ?? 1),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          DropdownButtonFormField<LearningFocus>(
+            initialValue: _focus,
+            decoration: const InputDecoration(labelText: 'Learning focus'),
+            items: [
+              for (final focus in LearningFocus.values)
+                DropdownMenuItem(value: focus, child: Text(_focusLabel(focus))),
+            ],
+            onChanged: (value) =>
+                setState(() => _focus = value ?? LearningFocus.mixed),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          DropdownButtonFormField<LearningDifficulty>(
+            initialValue: _difficulty,
+            decoration: const InputDecoration(labelText: 'Difficulty'),
+            items: [
+              for (final difficulty in LearningDifficulty.values)
+                DropdownMenuItem(
+                  value: difficulty,
+                  child: Text(_difficultyLabel(difficulty)),
+                ),
+            ],
+            onChanged: (value) =>
+                setState(() => _difficulty = value ?? LearningDifficulty.easy),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          DropdownButtonFormField<int>(
+            initialValue: _dailyGoal,
+            decoration: const InputDecoration(labelText: 'Daily word goal'),
+            items: [
+              for (final goal in [5, 10, 15, 20])
+                DropdownMenuItem(value: goal, child: Text('$goal words')),
+            ],
+            onChanged: (value) => setState(() => _dailyGoal = value ?? 5),
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          FilledButton.icon(
+            onPressed: _saving ? null : _save,
+            icon: const Icon(Icons.save_rounded),
+            label: Text(_saving ? 'Saving...' : 'Save profile'),
           ),
         ],
       ),
     );
   }
 }
+
+IconData _avatarIcon(String avatar) => switch (avatar) {
+  'star' => Icons.star_rounded,
+  'rocket' => Icons.rocket_rounded,
+  'book' => Icons.menu_book_rounded,
+  'guardian' => Icons.supervisor_account_rounded,
+  _ => Icons.sentiment_satisfied_rounded,
+};
+
+String _focusLabel(LearningFocus focus) => switch (focus) {
+  LearningFocus.mixed => 'Mixed practice',
+  LearningFocus.phonics => 'Phonics',
+  LearningFocus.vocabulary => 'Vocabulary',
+  LearningFocus.spelling => 'Spelling',
+};
+
+String _difficultyLabel(LearningDifficulty difficulty) => switch (difficulty) {
+  LearningDifficulty.easy => 'Easy',
+  LearningDifficulty.medium => 'Medium',
+  LearningDifficulty.challenge => 'Challenge',
+};
