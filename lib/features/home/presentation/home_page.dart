@@ -1,46 +1,86 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/entrance_fade.dart';
+import '../../../core/widgets/playful_button.dart';
+import '../../../core/widgets/playful_card.dart';
+import '../../../core/widgets/playful_icon.dart';
 import '../../practice/data/repositories/local_practice_repository.dart';
 import '../../practice/domain/entities/practice_word.dart';
 import '../../practice/domain/repositories/practice_repository.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, this.repository = const LocalPracticeRepository()});
+  const HomePage({
+    super.key,
+    this.repository = const LocalPracticeRepository(),
+  });
 
   final PracticeRepository repository;
 
   @override
   Widget build(BuildContext context) {
     final word = repository.getDailyWord();
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xxl,
+            AppSpacing.xxxl,
+            AppSpacing.xxl,
+            AppSpacing.huge,
+          ),
           children: [
-            Row(
-              children: [
-                Icon(Icons.auto_stories_rounded,
-                    color: Theme.of(context).colorScheme.primary, size: 30),
-                const SizedBox(width: 10),
-                Text('SpellStreak',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        )),
-              ],
+            EntranceFade(
+              child: Row(
+                children: [
+                  const PlayfulIcon(
+                    icon: Icons.auto_stories_rounded,
+                    background: AppTheme.royalBlue,
+                    foreground: AppTheme.white,
+                    size: 46,
+                    iconSize: 24,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Text(
+                    'SpellStreak',
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 44),
-            Text('A little practice,\na stronger streak.',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      height: 1.15,
-                    )),
-            const SizedBox(height: 12),
-            Text('Build your spelling skills one word at a time.',
-                style: Theme.of(context).textTheme.bodyLarge),
-            const SizedBox(height: 30),
-            _StreakCard(),
-            const SizedBox(height: 24),
-            _DailyWordCard(word: word),
+            const SizedBox(height: AppSpacing.huge),
+            EntranceFade(
+              delay: const Duration(milliseconds: 80),
+              child: Text(
+                'A little practice,\na stronger streak.',
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontWeight: FontWeight.w700, height: 1.15),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            EntranceFade(
+              delay: const Duration(milliseconds: 140),
+              child: Text(
+                'Build your spelling skills one word at a time.',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: colors.onSurface.withValues(alpha: 0.72),
+                  height: 1.5,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxxl),
+            EntranceFade(
+              delay: const Duration(milliseconds: 220),
+              child: const _StreakCard(),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            EntranceFade(
+              delay: const Duration(milliseconds: 300),
+              child: _DailyWordCard(word: word),
+            ),
           ],
         ),
       ),
@@ -52,24 +92,29 @@ class _StreakCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Card(
+    return PlayfulCard(
       color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          children: [
-            Icon(Icons.local_fire_department_rounded,
-                color: colors.onPrimaryContainer, size: 32),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text('Your streak starts today',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: colors.onPrimaryContainer,
-                        fontWeight: FontWeight.w700,
-                      )),
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Row(
+        children: [
+          const PlayfulIcon(
+            icon: Icons.local_fire_department_rounded,
+            background: AppTheme.sunnyYellow,
+            foreground: AppTheme.ink,
+            size: 52,
+            iconSize: 30,
+          ),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(
+            child: Text(
+              'Your streak starts today',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: colors.onPrimaryContainer,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -82,32 +127,44 @@ class _DailyWordCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text("TODAY'S PRACTICE",
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      letterSpacing: 1.1,
-                      fontWeight: FontWeight.w700,
-                    )),
-            const SizedBox(height: 12),
-            Text(word.word,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    )),
-            const SizedBox(height: 6),
-            Text(word.hint, style: Theme.of(context).textTheme.bodyMedium),
-            const SizedBox(height: 18),
-            FilledButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: const Text('Start practice'),
+    final colors = Theme.of(context).colorScheme;
+    return PlayfulCard(
+      color: colors.surface,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const PlayfulIcon(
+                icon: Icons.menu_book_rounded,
+                background: AppTheme.skyBlue,
+                foreground: AppTheme.ink,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Text(
+                "TODAY'S PRACTICE",
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(letterSpacing: 1.1, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          Text(
+            word.word,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              color: AppTheme.royalBlue,
+              fontWeight: FontWeight.w700,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            word.hint,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(height: 1.5),
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          PlayfulButton(label: 'Start practice', onPressed: () {}),
+        ],
       ),
     );
   }
