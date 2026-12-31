@@ -5,6 +5,7 @@ class LearningProgress {
     this.wordsLearned = 0,
     this.dailyCompleted = 0,
     this.achievements = const [],
+    this.difficultWords = const [],
   });
 
   final int streak;
@@ -12,6 +13,7 @@ class LearningProgress {
   final int wordsLearned;
   final int dailyCompleted;
   final List<String> achievements;
+  final List<String> difficultWords;
 
   double progressFor(int dailyGoal) =>
       dailyGoal <= 0 ? 0 : (dailyCompleted / dailyGoal).clamp(0, 1).toDouble();
@@ -22,6 +24,7 @@ class LearningProgress {
     'wordsLearned': wordsLearned,
     'dailyCompleted': dailyCompleted,
     'achievements': achievements,
+    'difficultWords': difficultWords,
   };
 
   factory LearningProgress.fromJson(Map<String, Object?> json) =>
@@ -31,6 +34,9 @@ class LearningProgress {
         wordsLearned: json['wordsLearned'] as int? ?? 0,
         dailyCompleted: json['dailyCompleted'] as int? ?? 0,
         achievements: (json['achievements'] as List<dynamic>? ?? const [])
+            .map((value) => value as String)
+            .toList(),
+        difficultWords: (json['difficultWords'] as List<dynamic>? ?? const [])
             .map((value) => value as String)
             .toList(),
       );

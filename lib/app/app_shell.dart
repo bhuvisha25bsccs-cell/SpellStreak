@@ -86,7 +86,11 @@ class _AppShellState extends State<AppShell> {
             onStartPractice: () => _goTo(1),
             onStartGames: () => _goTo(2),
           ),
-          PracticePage(grade: _childGrade),
+          PracticePage(
+            grade: _childGrade,
+            account: widget.account,
+            learningRepository: widget.learningRepository,
+          ),
           const GamesPage(),
           const StreaksPage(),
           ProfilePage(

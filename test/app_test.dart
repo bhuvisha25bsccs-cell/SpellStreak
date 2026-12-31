@@ -7,6 +7,7 @@ import 'package:spellstreak/features/practice/data/word_database.dart';
 import 'package:spellstreak/features/practice/domain/word_database_validator.dart';
 import 'package:spellstreak/features/learning/domain/learning_progress.dart';
 import 'package:spellstreak/features/learning/domain/learning_repository.dart';
+import 'package:spellstreak/features/practice/domain/entities/practice_result.dart';
 import 'package:spellstreak/features/profile/domain/child_profile.dart';
 import 'package:spellstreak/features/profile/domain/profile_repository.dart';
 
@@ -92,6 +93,12 @@ class _FakeLearningRepository implements LearningRepository {
         dailyCompleted: 3,
         achievements: ['First word', '3 day streak'],
       );
+
+  @override
+  Future<void> savePracticeResult({
+    required AuthAccount child,
+    required PracticeResult result,
+  }) async {}
 }
 
 const _testAccount = AuthAccount(
