@@ -6,6 +6,8 @@ import '../features/games/presentation/listen_spell_page.dart';
 import '../features/games/presentation/missing_letters_page.dart';
 import '../features/games/presentation/word_scramble_page.dart';
 import '../features/games/presentation/multiple_choice_quiz_page.dart';
+import '../features/competition/presentation/daily_competition_page.dart';
+import '../features/competition/data/local_competition_repository.dart';
 import '../features/challenge/presentation/daily_challenge_page.dart';
 import '../features/challenge/domain/daily_challenge_repository.dart';
 import '../features/home/presentation/home_page.dart';
@@ -133,6 +135,18 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  Future<void> _openDailyCompetition() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DailyCompetitionPage(
+          account: widget.account,
+          repository: LocalCompetitionRepository(),
+          grade: _childGrade,
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -166,6 +180,7 @@ class _AppShellState extends State<AppShell> {
             onMissingLetters: _openMissingLetters,
             onWordScramble: _openWordScramble,
             onMultipleChoiceQuiz: _openMultipleChoiceQuiz,
+            onDailyCompetition: _openDailyCompetition,
           ),
           StreaksPage(
             account: widget.account,

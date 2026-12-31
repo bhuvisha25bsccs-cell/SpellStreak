@@ -13,12 +13,14 @@ class GamesPage extends StatelessWidget {
     this.onMissingLetters,
     this.onWordScramble,
     this.onMultipleChoiceQuiz,
+    this.onDailyCompetition,
   });
 
   final VoidCallback? onListenSpell;
   final VoidCallback? onMissingLetters;
   final VoidCallback? onWordScramble;
   final VoidCallback? onMultipleChoiceQuiz;
+  final VoidCallback? onDailyCompetition;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +61,14 @@ class GamesPage extends StatelessWidget {
             description: 'Choose the correct spelling from four options.',
             color: AppTheme.skyBlue,
             onTap: onMultipleChoiceQuiz,
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          _GameCard(
+            icon: Icons.emoji_events_rounded,
+            title: 'Daily Spelling Competition',
+            description: 'Five words, verified score, and daily rank.',
+            color: AppTheme.sunnyYellow,
+            onTap: onDailyCompetition,
           ),
           const SizedBox(height: AppSpacing.xxl),
           _GameCard(
