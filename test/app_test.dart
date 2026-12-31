@@ -3,6 +3,8 @@ import 'package:spellstreak/app/app.dart';
 import 'package:spellstreak/features/auth/domain/auth_account.dart';
 import 'package:spellstreak/features/auth/domain/auth_service.dart';
 import 'package:spellstreak/features/practice/domain/entities/practice_word.dart';
+import 'package:spellstreak/features/learning/domain/learning_progress.dart';
+import 'package:spellstreak/features/learning/domain/learning_repository.dart';
 import 'package:spellstreak/features/profile/domain/child_profile.dart';
 import 'package:spellstreak/features/profile/domain/profile_repository.dart';
 
@@ -76,6 +78,20 @@ class _FakeProfileRepository implements ProfileRepository {
   }) async {}
 }
 
+class _FakeLearningRepository implements LearningRepository {
+  const _FakeLearningRepository();
+
+  @override
+  Future<LearningProgress> loadProgress(AuthAccount child) async =>
+      const LearningProgress(
+        streak: 3,
+        stars: 12,
+        wordsLearned: 18,
+        dailyCompleted: 3,
+        achievements: ['First word', '3 day streak'],
+      );
+}
+
 const _testAccount = AuthAccount(
   id: 'child:test@example.com',
   email: 'test@example.com',
@@ -89,12 +105,13 @@ void main() {
       const SpellStreakApp(
         authService: _FakeAuthService(account: _testAccount),
         profileRepository: _FakeProfileRepository(),
+        learningRepository: _FakeLearningRepository(),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('SpellStreak'), findsOneWidget);
-    expect(find.text('A little practice,\na stronger streak.'), findsOneWidget);
+    expect(find.text('Hi Test Learner! Ready to learn?'), findsOneWidget);
     expect(find.text('Start practice'), findsOneWidget);
   });
 
@@ -103,6 +120,7 @@ void main() {
       const SpellStreakApp(
         authService: _FakeAuthService(account: _testAccount),
         profileRepository: _FakeProfileRepository(),
+        learningRepository: _FakeLearningRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -112,7 +130,7 @@ void main() {
       ('Games', 'Pick a game and play!'),
       ('Streaks', 'Keep your learning fire glowing!'),
       ('Profile', 'Your spelling adventure'),
-      ('Home', 'A little practice,\na stronger streak.'),
+      ('Home', 'Hi Test Learner! Ready to learn?'),
     ]) {
       await tester.tap(find.text(destination.$1).last);
       await tester.pumpAndSettle();
@@ -125,6 +143,7 @@ void main() {
       const SpellStreakApp(
         authService: _FakeAuthService(account: _testAccount),
         profileRepository: _FakeProfileRepository(),
+        learningRepository: _FakeLearningRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -153,6 +172,7 @@ void main() {
       const SpellStreakApp(
         authService: _FakeAuthService(),
         profileRepository: _FakeProfileRepository(),
+        learningRepository: _FakeLearningRepository(),
       ),
     );
     await tester.pumpAndSettle();

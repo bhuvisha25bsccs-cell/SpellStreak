@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_shell.dart';
+import '../../learning/data/local_learning_repository.dart';
+import '../../learning/domain/learning_repository.dart';
 import '../../profile/data/local_profile_repository.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../domain/auth_account.dart';
@@ -12,10 +14,12 @@ class AuthGate extends StatefulWidget {
     super.key,
     required this.authService,
     this.profileRepository,
+    this.learningRepository,
   });
 
   final AuthService authService;
   final ProfileRepository? profileRepository;
+  final LearningRepository? learningRepository;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -23,6 +27,7 @@ class AuthGate extends StatefulWidget {
 
 class _AuthGateState extends State<AuthGate> {
   late final ProfileRepository _profileRepository;
+  late final LearningRepository _learningRepository;
   AuthAccount? _account;
   bool _loading = true;
 
@@ -32,6 +37,8 @@ class _AuthGateState extends State<AuthGate> {
     _profileRepository =
         widget.profileRepository ??
         LocalProfileRepository(authService: widget.authService);
+    _learningRepository =
+        widget.learningRepository ?? LocalLearningRepository();
     _restore();
   }
 
@@ -66,6 +73,7 @@ class _AuthGateState extends State<AuthGate> {
       account: account,
       onLogout: _logout,
       profileRepository: _profileRepository,
+      learningRepository: _learningRepository,
     );
   }
 }

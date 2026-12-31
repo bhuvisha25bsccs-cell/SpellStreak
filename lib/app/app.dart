@@ -4,13 +4,20 @@ import '../core/theme/app_theme.dart';
 import '../features/auth/data/local_auth_service.dart';
 import '../features/auth/domain/auth_service.dart';
 import '../features/auth/presentation/auth_gate.dart';
+import '../features/learning/domain/learning_repository.dart';
 import '../features/profile/domain/profile_repository.dart';
 
 class SpellStreakApp extends StatelessWidget {
-  const SpellStreakApp({super.key, this.authService, this.profileRepository});
+  const SpellStreakApp({
+    super.key,
+    this.authService,
+    this.profileRepository,
+    this.learningRepository,
+  });
 
   final AuthService? authService;
   final ProfileRepository? profileRepository;
+  final LearningRepository? learningRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +30,7 @@ class SpellStreakApp extends StatelessWidget {
       home: AuthGate(
         authService: authService ?? LocalAuthService(),
         profileRepository: profileRepository,
+        learningRepository: learningRepository,
       ),
     );
   }

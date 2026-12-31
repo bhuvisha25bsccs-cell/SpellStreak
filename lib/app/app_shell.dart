@@ -6,6 +6,7 @@ import '../features/home/presentation/home_page.dart';
 import '../features/practice/presentation/practice_page.dart';
 import '../features/profile/presentation/profile_page.dart';
 import '../features/profile/domain/profile_repository.dart';
+import '../features/learning/domain/learning_repository.dart';
 import '../features/streaks/presentation/streaks_page.dart';
 
 class AppShell extends StatefulWidget {
@@ -14,11 +15,13 @@ class AppShell extends StatefulWidget {
     required this.account,
     required this.onLogout,
     required this.profileRepository,
+    required this.learningRepository,
   });
 
   final AuthAccount account;
   final Future<void> Function() onLogout;
   final ProfileRepository profileRepository;
+  final LearningRepository learningRepository;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -59,7 +62,13 @@ class _AppShellState extends State<AppShell> {
         onPageChanged: (index) => setState(() => _selectedIndex = index),
         physics: const BouncingScrollPhysics(),
         children: [
-          HomePage(onStartPractice: () => _goTo(1)),
+          HomePage(
+            account: widget.account,
+            profileRepository: widget.profileRepository,
+            learningRepository: widget.learningRepository,
+            onStartPractice: () => _goTo(1),
+            onStartGames: () => _goTo(2),
+          ),
           const PracticePage(),
           const GamesPage(),
           const StreaksPage(),
