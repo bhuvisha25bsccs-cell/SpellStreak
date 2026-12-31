@@ -5,9 +5,13 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/playful_card.dart';
 import '../../../core/widgets/playful_icon.dart';
+import '../../auth/domain/auth_account.dart';
 
 class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
+  const ProfilePage({super.key, required this.account, required this.onLogout});
+
+  final AuthAccount account;
+  final Future<void> Function() onLogout;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +39,7 @@ class ProfilePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Spelling Explorer',
+                        account.name,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: colors.onPrimaryContainer,
                           fontWeight: FontWeight.w700,
@@ -43,7 +47,7 @@ class ProfilePage extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        'Level 1 • Beginner',
+                        '${account.role.label} • Level 1',
                         style: Theme.of(context).textTheme.bodyMedium
                             ?.copyWith(color: colors.onPrimaryContainer),
                       ),
@@ -61,6 +65,12 @@ class ProfilePage extends StatelessWidget {
                   icon: Icons.auto_awesome_rounded,
                   value: '0',
                   label: 'Words learned',
+                ),
+                const SizedBox(height: AppSpacing.xxl),
+                FilledButton.icon(
+                  onPressed: onLogout,
+                  icon: const Icon(Icons.logout_rounded),
+                  label: const Text('Logout'),
                 ),
               ),
               SizedBox(width: AppSpacing.lg),

@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../features/games/presentation/games_page.dart';
+import '../features/auth/domain/auth_account.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/practice/presentation/practice_page.dart';
 import '../features/profile/presentation/profile_page.dart';
 import '../features/streaks/presentation/streaks_page.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  const AppShell({super.key, required this.account, required this.onLogout});
+
+  final AuthAccount account;
+  final Future<void> Function() onLogout;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -52,7 +56,7 @@ class _AppShellState extends State<AppShell> {
           const PracticePage(),
           const GamesPage(),
           const StreaksPage(),
-          const ProfilePage(),
+          ProfilePage(account: widget.account, onLogout: widget.onLogout),
         ],
       ),
       bottomNavigationBar: NavigationBar(
