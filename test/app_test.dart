@@ -96,6 +96,9 @@ class _FakeLearningRepository implements LearningRepository {
       );
 
   @override
+  Future<List<PracticeResult>> loadResults(AuthAccount child) async => [];
+
+  @override
   Future<void> savePracticeResult({
     required AuthAccount child,
     required PracticeResult result,

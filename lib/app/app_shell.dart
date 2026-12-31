@@ -17,6 +17,7 @@ import '../features/practice/presentation/practice_page.dart';
 import '../features/profile/domain/profile_repository.dart';
 import '../features/profile/presentation/profile_page.dart';
 import '../features/streaks/presentation/streaks_page.dart';
+import '../features/progress/presentation/progress_page.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -49,6 +50,7 @@ class _AppShellState extends State<AppShell> {
     (icon: Icons.extension_rounded, label: 'Games'),
     (icon: Icons.local_fire_department_rounded, label: 'Streaks'),
     (icon: Icons.face_rounded, label: 'Profile'),
+    (icon: Icons.insights_rounded, label: 'Progress'),
   ];
 
   @override
@@ -210,6 +212,11 @@ class _AppShellState extends State<AppShell> {
             onLogout: widget.onLogout,
             repository: widget.profileRepository,
             learningRepository: widget.learningRepository,
+          ),
+          ProgressPage(
+            account: widget.account,
+            learningRepository: widget.learningRepository,
+            profileRepository: widget.profileRepository,
           ),
         ],
       ),

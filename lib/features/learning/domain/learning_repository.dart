@@ -5,6 +5,7 @@ import 'reward.dart';
 
 abstract interface class LearningRepository {
   Future<LearningProgress> loadProgress(AuthAccount child);
+  Future<List<PracticeResult>> loadResults(AuthAccount child);
   Future<void> savePracticeResult({
     required AuthAccount child,
     required PracticeResult result,

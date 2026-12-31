@@ -35,6 +35,19 @@ class LocalLearningRepository implements LearningRepository {
   }
 
   @override
+  Future<List<PracticeResult>> loadResults(AuthAccount child) async {
+    if (!child.isChild) return [];
+    final raw = await _storage.read(key: _resultsKey);
+    if (raw == null || raw.isEmpty) return [];
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    final accountResults = decoded[child.id] as List<dynamic>? ?? const [];
+    return [
+      for (final result in accountResults)
+        PracticeResult.fromJson(result as Map<String, dynamic>),
+    ];
+  }
+
+  @override
   Future<void> savePracticeResult({
     required AuthAccount child,
     required PracticeResult result,
