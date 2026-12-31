@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -79,6 +80,10 @@ class _AuthPageState extends State<AuthPage> {
       widget.onAuth(account);
     } on AuthException catch (error) {
       setState(() => _error = error.message);
+    } on supabase.AuthException catch (error) {
+      setState(() => _error = error.message);
+    } on supabase.FunctionException catch (error) {
+      setState(() => _error = error.toString());
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -10,6 +10,10 @@ import 'package:spellstreak/features/learning/domain/learning_repository.dart';
 import 'package:spellstreak/features/practice/domain/entities/practice_result.dart';
 import 'package:spellstreak/features/profile/domain/child_profile.dart';
 import 'package:spellstreak/features/profile/domain/profile_repository.dart';
+import 'package:spellstreak/features/challenge/domain/daily_challenge.dart';
+import 'package:spellstreak/features/challenge/domain/daily_challenge_repository.dart';
+import 'package:spellstreak/features/notifications/domain/notification_preference_repository.dart';
+import 'package:spellstreak/features/notifications/domain/notification_preferences.dart';
 import 'package:spellstreak/features/learning/domain/reward.dart';
 
 class _FakeAuthService implements AuthService {
@@ -122,6 +126,65 @@ class _FakeLearningRepository implements LearningRepository {
   }) async => false;
 }
 
+class _FakeDailyChallengeRepository implements DailyChallengeRepository {
+  const _FakeDailyChallengeRepository();
+
+  @override
+  Future<DailyChallenge> loadChallenge({
+    required AuthAccount child,
+    required int grade,
+  }) async =>
+      DailyChallenge(
+        date: '2026-12-31',
+        word: const PracticeWord(
+          word: 'bright',
+          hint: 'Full of light or color.',
+          meaning: 'Full of light or color.',
+          exampleSentence: 'The bright sun warmed the room.',
+          category: 'Describing',
+          grade: 4,
+          difficulty: WordDifficulty.easy,
+        ),
+        grade: grade,
+      );
+
+  @override
+  Future<DailyChallengeStatus?> loadStatus(AuthAccount child) async => null;
+
+  @override
+  Future<DailyChallengeSaveResult> submit({
+    required AuthAccount child,
+    required PracticeResult result,
+    required int grade,
+  }) async =>
+      DailyChallengeSaveResult.incorrect;
+}
+
+class _FakeNotificationRepository
+    implements NotificationPreferenceRepository {
+  const _FakeNotificationRepository();
+
+  @override
+  Future<NotificationPreferences> loadForChild({
+    required AuthAccount requester,
+    required String targetChildId,
+  }) async =>
+      const NotificationPreferences();
+
+  @override
+  Future<void> saveForChild({
+    required AuthAccount guardian,
+    required String targetChildId,
+    required NotificationPreferences preferences,
+  }) async {}
+
+  @override
+  Future<Map<String, NotificationPreferences>> linkedPreferences(
+    AuthAccount guardian,
+  ) async =>
+      {};
+}
+
 const _testAccount = AuthAccount(
   id: 'child:test@example.com',
   email: 'test@example.com',
@@ -136,6 +199,8 @@ void main() {
         authService: _FakeAuthService(account: _testAccount),
         profileRepository: _FakeProfileRepository(),
         learningRepository: _FakeLearningRepository(),
+        dailyChallengeRepository: _FakeDailyChallengeRepository(),
+        notificationRepository: _FakeNotificationRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -151,6 +216,8 @@ void main() {
         authService: _FakeAuthService(account: _testAccount),
         profileRepository: _FakeProfileRepository(),
         learningRepository: _FakeLearningRepository(),
+        dailyChallengeRepository: _FakeDailyChallengeRepository(),
+        notificationRepository: _FakeNotificationRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -174,6 +241,8 @@ void main() {
         authService: _FakeAuthService(account: _testAccount),
         profileRepository: _FakeProfileRepository(),
         learningRepository: _FakeLearningRepository(),
+        dailyChallengeRepository: _FakeDailyChallengeRepository(),
+        notificationRepository: _FakeNotificationRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -227,6 +296,8 @@ void main() {
         authService: _FakeAuthService(),
         profileRepository: _FakeProfileRepository(),
         learningRepository: _FakeLearningRepository(),
+        dailyChallengeRepository: _FakeDailyChallengeRepository(),
+        notificationRepository: _FakeNotificationRepository(),
       ),
     );
     await tester.pumpAndSettle();

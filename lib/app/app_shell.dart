@@ -8,7 +8,7 @@ import '../features/games/presentation/word_scramble_page.dart';
 import '../features/games/presentation/multiple_choice_quiz_page.dart';
 import '../features/competition/presentation/daily_competition_page.dart';
 import '../features/competition/presentation/leaderboard_page.dart';
-import '../features/competition/data/local_competition_repository.dart';
+import '../features/competition/data/supabase_competition_repository.dart';
 import '../features/challenge/presentation/daily_challenge_page.dart';
 import '../features/challenge/domain/daily_challenge_repository.dart';
 import '../features/home/presentation/home_page.dart';
@@ -148,7 +148,7 @@ class _AppShellState extends State<AppShell> {
       MaterialPageRoute<void>(
         builder: (_) => DailyCompetitionPage(
           account: widget.account,
-          repository: LocalCompetitionRepository(
+          repository: SupabaseCompetitionRepository(
             profileRepository: widget.profileRepository,
           ),
           grade: _childGrade,
@@ -179,7 +179,7 @@ class _AppShellState extends State<AppShell> {
       MaterialPageRoute<void>(
         builder: (_) => LeaderboardPage(
           account: widget.account,
-          repository: LocalCompetitionRepository(
+          repository: SupabaseCompetitionRepository(
             profileRepository: widget.profileRepository,
           ),
           grade: _childGrade,

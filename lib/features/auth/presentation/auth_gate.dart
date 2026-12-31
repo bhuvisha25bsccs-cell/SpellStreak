@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_shell.dart';
-import '../../learning/data/local_learning_repository.dart';
+import '../../learning/data/supabase_learning_repository.dart';
 import '../../learning/domain/learning_repository.dart';
-import '../../notifications/data/local_notification_preference_repository.dart';
+import '../../notifications/data/supabase_notification_preference_repository.dart';
 import '../../notifications/data/notification_service.dart';
 import '../../notifications/domain/notification_preference_repository.dart';
 import '../../notifications/domain/notification_preferences.dart';
-import '../../challenge/data/local_daily_challenge_repository.dart';
+import '../../challenge/data/supabase_daily_challenge_repository.dart';
 import '../../challenge/domain/daily_challenge_repository.dart';
-import '../../profile/data/local_profile_repository.dart';
+import '../../profile/data/supabase_profile_repository.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../domain/auth_account.dart';
 import '../domain/auth_service.dart';
@@ -48,15 +48,15 @@ class _AuthGateState extends State<AuthGate> {
     super.initState();
     _profileRepository =
         widget.profileRepository ??
-        LocalProfileRepository(authService: widget.authService);
+        SupabaseProfileRepository(authService: widget.authService);
     _learningRepository =
-        widget.learningRepository ?? LocalLearningRepository();
+        widget.learningRepository ?? SupabaseLearningRepository();
     _notificationRepository =
         widget.notificationRepository ??
-        LocalNotificationPreferenceRepository(authService: widget.authService);
+        SupabaseNotificationPreferenceRepository(authService: widget.authService);
     _dailyChallengeRepository =
         widget.dailyChallengeRepository ??
-        LocalDailyChallengeRepository(learningRepository: _learningRepository);
+        SupabaseDailyChallengeRepository(learningRepository: _learningRepository);
     _restore();
   }
 
