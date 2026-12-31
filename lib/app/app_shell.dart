@@ -18,6 +18,7 @@ import '../features/profile/domain/profile_repository.dart';
 import '../features/profile/presentation/profile_page.dart';
 import '../features/streaks/presentation/streaks_page.dart';
 import '../features/progress/presentation/progress_page.dart';
+import '../features/progress/presentation/parent_dashboard_page.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -152,6 +153,23 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  Future<void> _openParentDashboard() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ParentDashboardPage(
+          account: widget.account,
+          profileRepository: widget.profileRepository,
+          learningRepository: widget.learningRepository,
+          challengeRepository: widget.dailyChallengeRepository,
+          onManageProfiles: () {
+            Navigator.of(context).pop();
+            _goTo(4);
+          },
+        ),
+      ),
+    );
+  }
+
   Future<void> _openLeaderboard() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -184,6 +202,7 @@ class _AppShellState extends State<AppShell> {
             account: widget.account,
             profileRepository: widget.profileRepository,
             learningRepository: widget.learningRepository,
+            onParentDashboard: _openParentDashboard,
             dailyChallengeRepository: widget.dailyChallengeRepository,
             onStartPractice: () => _goTo(1),
             onStartGames: () => _goTo(2),

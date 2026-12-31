@@ -28,6 +28,7 @@ class DailyChallengePage extends StatefulWidget {
 }
 
 class _DailyChallengePageState extends State<DailyChallengePage> {
+  final _session = Stopwatch();
   final _answer = TextEditingController();
   DailyChallenge? _challenge;
   DailyChallengeStatus? _status;
@@ -39,6 +40,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> {
   @override
   void initState() {
     super.initState();
+    _session.start();
     _load();
   }
 
@@ -74,6 +76,9 @@ class _DailyChallengePageState extends State<DailyChallengePage> {
       correct: _challenge!.word.isSpelledAs(answer),
       grade: widget.grade,
       completedAt: DateTime.now(),
+      durationSeconds: _session.elapsed.inSeconds == 0
+          ? 1
+          : _session.elapsed.inSeconds,
     );
     try {
       final saveResult = await widget.repository.submit(
@@ -109,6 +114,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> {
 
   @override
   void dispose() {
+    _session.stop();
     _answer.dispose();
     super.dispose();
   }

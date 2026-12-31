@@ -33,6 +33,7 @@ class PracticePage extends StatefulWidget {
 }
 
 class _PracticePageState extends State<PracticePage> {
+  final _session = Stopwatch();
   final _answer = TextEditingController();
   String? _feedback;
   bool _correct = false;
@@ -42,6 +43,7 @@ class _PracticePageState extends State<PracticePage> {
   @override
   void initState() {
     super.initState();
+    _session.start();
     _loadProgress();
   }
 
@@ -77,6 +79,9 @@ class _PracticePageState extends State<PracticePage> {
             correct: correct,
             grade: widget.grade,
             completedAt: DateTime.now(),
+            durationSeconds: _session.elapsed.inSeconds == 0
+                ? 1
+                : _session.elapsed.inSeconds,
           ),
         );
         final progress = await repository.loadProgress(account);
@@ -97,6 +102,7 @@ class _PracticePageState extends State<PracticePage> {
 
   @override
   void dispose() {
+    _session.stop();
     _answer.dispose();
     super.dispose();
   }

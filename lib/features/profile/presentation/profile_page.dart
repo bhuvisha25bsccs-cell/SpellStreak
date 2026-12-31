@@ -19,12 +19,14 @@ class ProfilePage extends StatefulWidget {
     required this.onLogout,
     required this.repository,
     required this.learningRepository,
+    this.onParentDashboard,
   });
 
   final AuthAccount account;
   final Future<void> Function() onLogout;
   final ProfileRepository repository;
   final LearningRepository learningRepository;
+  final VoidCallback? onParentDashboard;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -154,6 +156,7 @@ class _ProfilePageState extends State<ProfilePage> {
               children: _linkedChildren,
               onManage: _manageChild,
               onLogout: widget.onLogout,
+              onParentDashboard: widget.onParentDashboard,
             ),
     );
   }
@@ -343,12 +346,14 @@ class _GuardianProfileContent extends StatelessWidget {
     required this.children,
     required this.onManage,
     required this.onLogout,
+    required this.onParentDashboard,
   });
 
   final AuthAccount account;
   final List<AuthAccount> children;
   final Future<void> Function(AuthAccount) onManage;
   final Future<void> Function() onLogout;
+  final VoidCallback? onParentDashboard;
 
   @override
   Widget build(BuildContext context) {
@@ -361,6 +366,23 @@ class _GuardianProfileContent extends StatelessWidget {
           subtitle: account.role.label,
         ),
         const SizedBox(height: AppSpacing.xxl),
+        if (onParentDashboard != null)
+          PlayfulCard(
+            child: ListTile(
+              leading: const PlayfulIcon(
+                icon: Icons.dashboard_rounded,
+                background: AppTheme.sunnyYellow,
+                foreground: AppTheme.ink,
+              ),
+              title: const Text('Parent dashboard'),
+              subtitle: const Text(
+                'Accuracy, practice time, challenge and learning reports.',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: onParentDashboard,
+            ),
+          ),
+        if (onParentDashboard != null) const SizedBox(height: AppSpacing.xxl),
         Text(
           'Linked child profiles',
           style: Theme.of(context).textTheme.titleLarge
