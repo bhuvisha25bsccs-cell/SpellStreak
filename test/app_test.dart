@@ -10,6 +10,7 @@ import 'package:spellstreak/features/learning/domain/learning_repository.dart';
 import 'package:spellstreak/features/practice/domain/entities/practice_result.dart';
 import 'package:spellstreak/features/profile/domain/child_profile.dart';
 import 'package:spellstreak/features/profile/domain/profile_repository.dart';
+import 'package:spellstreak/features/learning/domain/reward.dart';
 
 class _FakeAuthService implements AuthService {
   const _FakeAuthService({this.account});
@@ -107,6 +108,15 @@ class _FakeLearningRepository implements LearningRepository {
     required int points,
     required String challengeDate,
   }) async {}
+
+  @override
+  Future<List<RewardStatus>> loadRewards(AuthAccount child) async => [];
+
+  @override
+  Future<bool> claimReward({
+    required AuthAccount child,
+    required String rewardId,
+  }) async => false;
 }
 
 const _testAccount = AuthAccount(

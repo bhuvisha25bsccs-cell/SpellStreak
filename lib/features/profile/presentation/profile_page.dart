@@ -6,6 +6,9 @@ import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/playful_card.dart';
 import '../../../core/widgets/playful_icon.dart';
 import '../../auth/domain/auth_account.dart';
+import '../../learning/domain/learning_repository.dart';
+import '../../learning/domain/learning_progress.dart';
+import '../../learning/domain/reward.dart';
 import '../domain/child_profile.dart';
 import '../domain/profile_repository.dart';
 
@@ -15,11 +18,13 @@ class ProfilePage extends StatefulWidget {
     required this.account,
     required this.onLogout,
     required this.repository,
+    required this.learningRepository,
   });
 
   final AuthAccount account;
   final Future<void> Function() onLogout;
   final ProfileRepository repository;
+  final LearningRepository learningRepository;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -30,6 +35,9 @@ class _ProfilePageState extends State<ProfilePage> {
   List<AuthAccount> _linkedChildren = [];
   bool _loading = true;
   String? _error;
+  List<RewardStatus> _rewards = [];
+  LearningProgress _progress = const LearningProgress();
+  String? _rewardMessage;
 
   @override
   void initState() {
@@ -48,6 +56,17 @@ class _ProfilePageState extends State<ProfilePage> {
         setState(() {
           _ownProfile = profile;
           _loading = false;
+        });
+        final rewards = await widget.learningRepository.loadRewards(
+          widget.account,
+        );
+        final progress = await widget.learningRepository.loadProgress(
+          widget.account,
+        );
+        if (!mounted) return;
+        setState(() {
+          _rewards = rewards;
+          _progress = progress;
         });
       } else {
         final children = await widget.repository.linkedChildren(widget.account);
@@ -125,6 +144,10 @@ class _ProfilePageState extends State<ProfilePage> {
               profile: _ownProfile!,
               onSave: _save,
               onLogout: widget.onLogout,
+              rewards: _rewards,
+              progress: _progress,
+              rewardMessage: _rewardMessage,
+              onClaim: _claimReward,
             )
           : _GuardianProfileContent(
               account: widget.account,
@@ -134,6 +157,29 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
     );
   }
+
+  Future<void> _claimReward(String rewardId) async {
+    final claimed = await widget.learningRepository.claimReward(
+      child: widget.account,
+      rewardId: rewardId,
+    );
+    if (!mounted) return;
+    if (claimed) {
+      final rewards = await widget.learningRepository.loadRewards(
+        widget.account,
+      );
+      if (mounted) {
+        setState(() {
+          _rewards = rewards;
+          _rewardMessage = 'Reward claimed!';
+        });
+      }
+    } else if (mounted) {
+      setState(
+        () => _rewardMessage = 'This reward is locked or already claimed.',
+      );
+    }
+  }
 }
 
 class _ChildProfileContent extends StatelessWidget {
@@ -142,12 +188,20 @@ class _ChildProfileContent extends StatelessWidget {
     required this.profile,
     required this.onSave,
     required this.onLogout,
+    required this.rewards,
+    required this.progress,
+    required this.rewardMessage,
+    required this.onClaim,
   });
 
   final AuthAccount account;
   final ChildProfile profile;
   final Future<void> Function(ChildProfile) onSave;
   final Future<void> Function() onLogout;
+  final List<RewardStatus> rewards;
+  final LearningProgress progress;
+  final String? rewardMessage;
+  final Future<void> Function(String) onClaim;
 
   @override
   Widget build(BuildContext context) {
@@ -162,6 +216,73 @@ class _ChildProfileContent extends StatelessWidget {
         const SizedBox(height: AppSpacing.xxl),
         _ProfileEditor(profile: profile, onSave: onSave),
         const SizedBox(height: AppSpacing.xxl),
+        Row(
+          children: [
+            Expanded(
+              child: _SummaryCard(
+                icon: Icons.star_rounded,
+                value: '${progress.stars}',
+                label: 'Stars',
+              ),
+            ),
+            const SizedBox(width: AppSpacing.lg),
+            Expanded(
+              child: _SummaryCard(
+                icon: Icons.auto_awesome_rounded,
+                value: '${progress.points}',
+                label: 'Points',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xxl),
+        Text(
+          'Achievements',
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        for (final status in rewards) ...[
+          PlayfulCard(
+            child: ListTile(
+              leading: PlayfulIcon(
+                icon: _rewardIcon(status.reward.icon),
+                background: status.unlocked
+                    ? AppTheme.sunnyYellow
+                    : Theme.of(context).colorScheme.surfaceContainerHighest,
+                foreground: AppTheme.ink,
+              ),
+              title: Text(status.reward.title),
+              subtitle: Text(
+                status.unlocked
+                    ? status.claimed
+                          ? 'Claimed'
+                          : status.reward.description
+                    : 'Locked • ${status.reward.description}',
+              ),
+              trailing: status.unlocked && !status.claimed
+                  ? TextButton(
+                      onPressed: () => onClaim(status.reward.id),
+                      child: const Text('Claim'),
+                    )
+                  : Icon(
+                      status.claimed
+                          ? Icons.check_circle_rounded
+                          : Icons.lock_rounded,
+                    ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (rewardMessage != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            rewardMessage!,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.xxl),
         FilledButton.icon(
           onPressed: onLogout,
           icon: const Icon(Icons.logout_rounded),
@@ -171,6 +292,50 @@ class _ChildProfileContent extends StatelessWidget {
     );
   }
 }
+
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return PlayfulCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        children: [
+          PlayfulIcon(
+            icon: icon,
+            background: AppTheme.sunnyYellow,
+            foreground: AppTheme.ink,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          Text(label),
+        ],
+      ),
+    );
+  }
+}
+
+IconData _rewardIcon(String icon) => switch (icon) {
+  'book' => Icons.menu_book_rounded,
+  'points' => Icons.auto_awesome_rounded,
+  'fire' => Icons.local_fire_department_rounded,
+  'calendar' => Icons.calendar_month_rounded,
+  'trophy' => Icons.emoji_events_rounded,
+  _ => Icons.star_rounded,
+};
 
 class _GuardianProfileContent extends StatelessWidget {
   const _GuardianProfileContent({

@@ -176,6 +176,7 @@ class _AppShellState extends State<AppShell> {
             account: widget.account,
             onLogout: widget.onLogout,
             repository: widget.profileRepository,
+            learningRepository: widget.learningRepository,
           ),
         ],
       ),

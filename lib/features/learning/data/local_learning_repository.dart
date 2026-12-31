@@ -7,6 +7,7 @@ import '../../auth/domain/auth_account.dart';
 import '../../practice/domain/entities/practice_result.dart';
 import '../domain/learning_progress.dart';
 import '../domain/learning_repository.dart';
+import '../domain/reward.dart';
 
 class LocalLearningRepository implements LearningRepository {
   LocalLearningRepository({FlutterSecureStorage? storage})
@@ -18,6 +19,7 @@ class LocalLearningRepository implements LearningRepository {
 
   static const _progressKey = 'spellstreak.learning_progress.v1';
   static const _resultsKey = 'spellstreak.practice_results.v1';
+  static const _rewardsKey = 'spellstreak.rewards.v1';
   final FlutterSecureStorage _storage;
 
   @override
@@ -68,6 +70,7 @@ class LocalLearningRepository implements LearningRepository {
     );
     await _writeProgress(child.id, updatedProgress);
     await _appendResult(child.id, result);
+    await _evaluateRewards(child, updatedProgress);
   }
 
   @override
@@ -127,6 +130,80 @@ class LocalLearningRepository implements LearningRepository {
     );
     await _writeProgress(child.id, updated);
     await _appendResult(child.id, result);
+    await _evaluateRewards(child, updated);
+  }
+
+  @override
+  Future<List<RewardStatus>> loadRewards(AuthAccount child) async {
+    if (!child.isChild) return [];
+    final raw = await _storage.read(key: _rewardsKey);
+    if (raw == null || raw.isEmpty) {
+      return [
+        for (final reward in RewardCatalog.rewards)
+          RewardStatus(reward: reward, unlocked: false, claimed: false),
+      ];
+    }
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    final account = decoded[child.id] as Map<String, dynamic>? ?? {};
+    return [
+      for (final reward in RewardCatalog.rewards)
+        RewardStatus.fromJson(
+          reward,
+          (account[reward.id] as Map<String, dynamic>?) ?? {},
+        ),
+    ];
+  }
+
+  @override
+  Future<bool> claimReward({
+    required AuthAccount child,
+    required String rewardId,
+  }) async {
+    if (!child.isChild) return false;
+    final statuses = await loadRewards(child);
+    RewardStatus? status;
+    for (final item in statuses) {
+      if (item.reward.id == rewardId) {
+        status = item;
+        break;
+      }
+    }
+    if (status == null || !status.unlocked || status.claimed) return false;
+    final raw = await _storage.read(key: _rewardsKey);
+    final decoded = raw == null || raw.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(raw) as Map<String, dynamic>;
+    final account = (decoded[child.id] as Map<String, dynamic>?) ?? {};
+    account[rewardId] = {'unlocked': true, 'claimed': true};
+    decoded[child.id] = account;
+    await _storage.write(key: _rewardsKey, value: jsonEncode(decoded));
+    return true;
+  }
+
+  Future<void> _evaluateRewards(
+    AuthAccount child,
+    LearningProgress progress,
+  ) async {
+    final statuses = await loadRewards(child);
+    final snapshot = LearningSnapshot(
+      stars: progress.stars,
+      points: progress.points,
+      wordsLearned: progress.wordsLearned,
+      longestStreak: progress.longestStreak,
+      completedDates: progress.completedDates.length,
+    );
+    final raw = await _storage.read(key: _rewardsKey);
+    final decoded = raw == null || raw.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(raw) as Map<String, dynamic>;
+    final account = (decoded[child.id] as Map<String, dynamic>?) ?? {};
+    for (final status in statuses) {
+      final wasClaimed = status.claimed;
+      final unlocked = status.reward.isUnlocked(snapshot);
+      account[status.reward.id] = {'unlocked': unlocked, 'claimed': wasClaimed};
+    }
+    decoded[child.id] = account;
+    await _storage.write(key: _rewardsKey, value: jsonEncode(decoded));
   }
 
   Future<void> _writeProgress(
