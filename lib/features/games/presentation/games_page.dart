@@ -7,10 +7,16 @@ import '../../../core/widgets/playful_card.dart';
 import '../../../core/widgets/playful_icon.dart';
 
 class GamesPage extends StatelessWidget {
-  const GamesPage({super.key, this.onListenSpell, this.onMissingLetters});
+  const GamesPage({
+    super.key,
+    this.onListenSpell,
+    this.onMissingLetters,
+    this.onWordScramble,
+  });
 
   final VoidCallback? onListenSpell;
   final VoidCallback? onMissingLetters;
+  final VoidCallback? onWordScramble;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +40,15 @@ class GamesPage extends StatelessWidget {
             description: 'Choose the letters that complete the word.',
             color: AppTheme.sunnyYellow,
             onTap: onMissingLetters,
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          _GameCard(
+            icon: Icons.shuffle_rounded,
+            title: 'Word Scramble',
+            description: 'Unscramble letters using a hint.',
+            color: AppTheme.royalBlue,
+            foreground: AppTheme.white,
+            onTap: onWordScramble,
           ),
           const SizedBox(height: AppSpacing.xxl),
           _GameCard(

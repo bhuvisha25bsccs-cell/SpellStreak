@@ -4,6 +4,7 @@ import '../features/auth/domain/auth_account.dart';
 import '../features/games/presentation/games_page.dart';
 import '../features/games/presentation/listen_spell_page.dart';
 import '../features/games/presentation/missing_letters_page.dart';
+import '../features/games/presentation/word_scramble_page.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/learning/domain/learning_repository.dart';
 import '../features/practice/presentation/practice_page.dart';
@@ -91,6 +92,18 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  Future<void> _openWordScramble() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WordScramblePage(
+          account: widget.account,
+          learningRepository: widget.learningRepository,
+          grade: _childGrade,
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -120,6 +133,7 @@ class _AppShellState extends State<AppShell> {
           GamesPage(
             onListenSpell: _openListenSpell,
             onMissingLetters: _openMissingLetters,
+            onWordScramble: _openWordScramble,
           ),
           const StreaksPage(),
           ProfilePage(
