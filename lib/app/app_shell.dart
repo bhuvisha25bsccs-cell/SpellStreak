@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../features/games/presentation/games_page.dart';
 import '../features/auth/domain/auth_account.dart';
+import '../features/games/presentation/games_page.dart';
+import '../features/games/presentation/listen_spell_page.dart';
 import '../features/home/presentation/home_page.dart';
-import '../features/practice/presentation/practice_page.dart';
-import '../features/profile/presentation/profile_page.dart';
-import '../features/profile/domain/profile_repository.dart';
 import '../features/learning/domain/learning_repository.dart';
+import '../features/practice/presentation/practice_page.dart';
+import '../features/profile/domain/profile_repository.dart';
+import '../features/profile/presentation/profile_page.dart';
 import '../features/streaks/presentation/streaks_page.dart';
 
 class AppShell extends StatefulWidget {
@@ -40,15 +41,6 @@ class _AppShellState extends State<AppShell> {
     (icon: Icons.face_rounded, label: 'Profile'),
   ];
 
-  void _goTo(int index) {
-    if (index == _selectedIndex) return;
-    _controller.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
   @override
   void initState() {
     super.initState();
@@ -63,6 +55,27 @@ class _AppShellState extends State<AppShell> {
     );
     if (!mounted) return;
     setState(() => _childGrade = profile.grade);
+  }
+
+  void _goTo(int index) {
+    if (index == _selectedIndex) return;
+    _controller.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  Future<void> _openListenSpell() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ListenSpellPage(
+          account: widget.account,
+          learningRepository: widget.learningRepository,
+          grade: _childGrade,
+        ),
+      ),
+    );
   }
 
   @override
@@ -91,7 +104,7 @@ class _AppShellState extends State<AppShell> {
             account: widget.account,
             learningRepository: widget.learningRepository,
           ),
-          const GamesPage(),
+          GamesPage(onListenSpell: _openListenSpell),
           const StreaksPage(),
           ProfilePage(
             account: widget.account,

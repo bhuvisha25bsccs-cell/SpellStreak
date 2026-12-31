@@ -7,7 +7,9 @@ import '../../../core/widgets/playful_card.dart';
 import '../../../core/widgets/playful_icon.dart';
 
 class GamesPage extends StatelessWidget {
-  const GamesPage({super.key});
+  const GamesPage({super.key, this.onListenSpell});
+
+  final VoidCallback? onListenSpell;
 
   @override
   Widget build(BuildContext context) {
@@ -18,10 +20,11 @@ class GamesPage extends StatelessWidget {
       child: Column(
         children: [
           _GameCard(
-            icon: Icons.shuffle_rounded,
-            title: 'Word Mix-Up',
-            description: 'Put the letters in the right order.',
+            icon: Icons.hearing_rounded,
+            title: 'Listen & Spell',
+            description: 'Hear a word, then type the spelling.',
             color: AppTheme.skyBlue,
+            onTap: onListenSpell,
           ),
           const SizedBox(height: AppSpacing.xxl),
           _GameCard(
@@ -51,6 +54,7 @@ class _GameCard extends StatelessWidget {
     required this.description,
     required this.color,
     this.foreground = AppTheme.ink,
+    this.onTap,
   });
 
   final IconData icon;
@@ -58,39 +62,43 @@ class _GameCard extends StatelessWidget {
   final String description;
   final Color color;
   final Color foreground;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return PlayfulCard(
-      child: Row(
-        children: [
-          PlayfulIcon(
-            icon: icon,
-            background: color,
-            foreground: foreground,
-            size: 56,
-            iconSize: 30,
-          ),
-          const SizedBox(width: AppSpacing.lg),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  description,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ],
+    return GestureDetector(
+      onTap: onTap,
+      child: PlayfulCard(
+        child: Row(
+          children: [
+            PlayfulIcon(
+              icon: icon,
+              background: color,
+              foreground: foreground,
+              size: 56,
+              iconSize: 30,
             ),
-          ),
-          const Icon(Icons.chevron_right_rounded),
-        ],
+            const SizedBox(width: AppSpacing.lg),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    description,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded),
+          ],
+        ),
       ),
     );
   }
