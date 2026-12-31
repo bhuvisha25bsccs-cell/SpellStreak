@@ -91,7 +91,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final word = widget.repository.getDailyWord();
+    final word = widget.repository.getDailyWord(grade: _profile?.grade ?? 1);
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       body: SafeArea(
@@ -385,7 +385,18 @@ class _DailyChallengeCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(word.hint),
+          Text(word.meaning),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            'Example: ${word.exampleSentence}',
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontStyle: FontStyle.italic),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            '${word.category} • ${word.difficulty.name}',
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
           const SizedBox(height: AppSpacing.xxl),
           Text(
             '${progress.dailyCompleted} of $goal words today',

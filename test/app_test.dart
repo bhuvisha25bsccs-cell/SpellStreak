@@ -3,6 +3,8 @@ import 'package:spellstreak/app/app.dart';
 import 'package:spellstreak/features/auth/domain/auth_account.dart';
 import 'package:spellstreak/features/auth/domain/auth_service.dart';
 import 'package:spellstreak/features/practice/domain/entities/practice_word.dart';
+import 'package:spellstreak/features/practice/data/word_database.dart';
+import 'package:spellstreak/features/practice/domain/word_database_validator.dart';
 import 'package:spellstreak/features/learning/domain/learning_progress.dart';
 import 'package:spellstreak/features/learning/domain/learning_repository.dart';
 import 'package:spellstreak/features/profile/domain/child_profile.dart';
@@ -160,12 +162,36 @@ void main() {
       const word = PracticeWord(
         word: 'bright',
         hint: 'Full of light or color.',
+        meaning: 'Full of light or color.',
+        exampleSentence: 'The bright sun warmed the room.',
+        category: 'Describing',
+        grade: 4,
+        difficulty: WordDifficulty.easy,
       );
 
       expect(word.isSpelledAs(' Bright '), isTrue);
       expect(word.isSpelledAs('brigt'), isFalse);
     },
   );
+
+  test('word database has no duplicate or incomplete records', () {
+    final validation = WordDatabaseValidator.validate(WordDatabase.words);
+
+    expect(validation.duplicates, isEmpty);
+    expect(validation.incomplete, isEmpty);
+    expect(validation.invalidGrades, isEmpty);
+    expect(validation.isValid, isTrue);
+  });
+
+  test('word database covers grades 1 through 10', () {
+    for (var grade = 1; grade <= 10; grade++) {
+      expect(
+        WordDatabase.words.where((word) => word.grade == grade),
+        isNotEmpty,
+        reason: 'Grade $grade needs words',
+      );
+    }
+  });
 
   testWidgets('auth page validates required fields', (tester) async {
     await tester.pumpWidget(

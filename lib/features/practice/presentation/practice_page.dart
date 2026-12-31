@@ -14,9 +14,11 @@ class PracticePage extends StatefulWidget {
   const PracticePage({
     super.key,
     this.repository = const LocalPracticeRepository(),
+    this.grade = 1,
   });
 
   final PracticeRepository repository;
+  final int grade;
 
   @override
   State<PracticePage> createState() => _PracticePageState();
@@ -45,7 +47,7 @@ class _PracticePageState extends State<PracticePage> {
 
   @override
   Widget build(BuildContext context) {
-    final word = widget.repository.getDailyWord();
+    final word = widget.repository.getDailyWord(grade: widget.grade);
     final colors = Theme.of(context).colorScheme;
     return AppPage(
       title: 'Practice',
@@ -65,12 +67,23 @@ class _PracticePageState extends State<PracticePage> {
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
-                    word.hint,
+                    word.meaning,
                     style: Theme.of(context).textTheme.bodyLarge
                         ?.copyWith(height: 1.45),
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              'Example: ${word.exampleSentence}',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontStyle: FontStyle.italic),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              '${word.category} • ${word.difficulty.name}',
+              style: Theme.of(context).textTheme.labelLarge,
             ),
             const SizedBox(height: AppSpacing.xxl),
             TextField(

@@ -30,6 +30,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   final _controller = PageController();
   int _selectedIndex = 0;
+  int _childGrade = 1;
 
   static const _destinations = [
     (icon: Icons.home_rounded, label: 'Home'),
@@ -46,6 +47,22 @@ class _AppShellState extends State<AppShell> {
       duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadChildGrade();
+  }
+
+  Future<void> _loadChildGrade() async {
+    if (!widget.account.isChild) return;
+    final profile = await widget.profileRepository.loadProfile(
+      requester: widget.account,
+      targetAccountId: widget.account.id,
+    );
+    if (!mounted) return;
+    setState(() => _childGrade = profile.grade);
   }
 
   @override
@@ -69,7 +86,7 @@ class _AppShellState extends State<AppShell> {
             onStartPractice: () => _goTo(1),
             onStartGames: () => _goTo(2),
           ),
-          const PracticePage(),
+          PracticePage(grade: _childGrade),
           const GamesPage(),
           const StreaksPage(),
           ProfilePage(
