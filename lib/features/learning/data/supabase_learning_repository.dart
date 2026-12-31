@@ -29,12 +29,9 @@ class SupabaseLearningRepository implements LearningRepository {
       points: row['points'] as int,
       lastChallengeDate: row['last_challenge_date'] as String?,
       longestStreak: row['longest_streak'] as int,
-      completedDates:
-          (row['completed_dates'] as List<dynamic>).cast<String>(),
-      achievements:
-          (row['achievements'] as List<dynamic>).cast<String>(),
-      difficultWords:
-          (row['difficult_words'] as List<dynamic>).cast<String>(),
+      completedDates: (row['completed_dates'] as List<dynamic>).cast<String>(),
+      achievements: (row['achievements'] as List<dynamic>).cast<String>(),
+      difficultWords: (row['difficult_words'] as List<dynamic>).cast<String>(),
     );
   }
 
@@ -67,38 +64,39 @@ class SupabaseLearningRepository implements LearningRepository {
     if (!child.isChild) return;
     final progress = await loadProgress(child);
     final difficult = [...progress.difficultWords];
-    if (!result.correct &&
-        !difficult.contains(result.word.toLowerCase())) {
+    if (!result.correct && !difficult.contains(result.word.toLowerCase())) {
       difficult.add(result.word.toLowerCase());
     }
     final achievements = [...progress.achievements];
     if (result.correct && !achievements.contains('First correct word')) {
       achievements.add('First correct word');
     }
-    await _client.from('practice_results').insert({
-      'account_id': child.id,
-      'word': result.word,
-      'answer': result.answer,
-      'correct': result.correct,
-      'grade': result.grade,
-      'duration_seconds': result.durationSeconds,
-      'completed_at': result.completedAt.toUtc().toIso8601String(),
-    });
-    await _upsertProgress(
-      child.id,
-      LearningProgress(
-        streak: progress.streak,
-        stars: progress.stars + (result.correct ? 1 : 0),
-        wordsLearned: progress.wordsLearned + (result.correct ? 1 : 0),
-        dailyCompleted: progress.dailyCompleted + (result.correct ? 1 : 0),
-        points: progress.points,
-        lastChallengeDate: progress.lastChallengeDate,
-        longestStreak: progress.longestStreak,
-        completedDates: progress.completedDates,
-        achievements: achievements,
-        difficultWords: difficult,
+    await Future.wait([
+      _client.from('practice_results').insert({
+        'account_id': child.id,
+        'word': result.word,
+        'answer': result.answer,
+        'correct': result.correct,
+        'grade': result.grade,
+        'duration_seconds': result.durationSeconds,
+        'completed_at': result.completedAt.toUtc().toIso8601String(),
+      }),
+      _upsertProgress(
+        child.id,
+        LearningProgress(
+          streak: progress.streak,
+          stars: progress.stars + (result.correct ? 1 : 0),
+          wordsLearned: progress.wordsLearned + (result.correct ? 1 : 0),
+          dailyCompleted: progress.dailyCompleted + (result.correct ? 1 : 0),
+          points: progress.points,
+          lastChallengeDate: progress.lastChallengeDate,
+          longestStreak: progress.longestStreak,
+          completedDates: progress.completedDates,
+          achievements: achievements,
+          difficultWords: difficult,
+        ),
       ),
-    );
+    ]);
     await _evaluateRewards(
       child,
       LearningProgress(
@@ -145,40 +143,43 @@ class SupabaseLearningRepository implements LearningRepository {
       achievements.add('Daily challenge');
     }
     final difficult = [...progress.difficultWords];
-    if (!result.correct &&
-        !difficult.contains(result.word.toLowerCase())) {
+    if (!result.correct && !difficult.contains(result.word.toLowerCase())) {
       difficult.add(result.word.toLowerCase());
     }
-    await _client.from('practice_results').insert({
-      'account_id': child.id,
-      'word': result.word,
-      'answer': result.answer,
-      'correct': result.correct,
-      'grade': result.grade,
-      'duration_seconds': result.durationSeconds,
-      'completed_at': result.completedAt.toUtc().toIso8601String(),
-    });
-    await _upsertProgress(
-      child.id,
-      LearningProgress(
-        streak: streak,
-        stars: progress.stars + (result.correct ? 1 : 0),
-        wordsLearned: progress.wordsLearned + (result.correct ? 1 : 0),
-        dailyCompleted: progress.dailyCompleted + (result.correct ? 1 : 0),
-        points: progress.points + (result.correct ? points : 0),
-        lastChallengeDate:
-            result.correct ? challengeDate : progress.lastChallengeDate,
-        longestStreak: result.correct
-            ? (progress.longestStreak > streak
-                  ? progress.longestStreak
-                  : streak)
-            : progress.longestStreak,
-        completedDates:
-            result.correct ? completedDates : progress.completedDates,
-        achievements: achievements,
-        difficultWords: difficult,
+    await Future.wait([
+      _client.from('practice_results').insert({
+        'account_id': child.id,
+        'word': result.word,
+        'answer': result.answer,
+        'correct': result.correct,
+        'grade': result.grade,
+        'duration_seconds': result.durationSeconds,
+        'completed_at': result.completedAt.toUtc().toIso8601String(),
+      }),
+      _upsertProgress(
+        child.id,
+        LearningProgress(
+          streak: streak,
+          stars: progress.stars + (result.correct ? 1 : 0),
+          wordsLearned: progress.wordsLearned + (result.correct ? 1 : 0),
+          dailyCompleted: progress.dailyCompleted + (result.correct ? 1 : 0),
+          points: progress.points + (result.correct ? points : 0),
+          lastChallengeDate: result.correct
+              ? challengeDate
+              : progress.lastChallengeDate,
+          longestStreak: result.correct
+              ? (progress.longestStreak > streak
+                    ? progress.longestStreak
+                    : streak)
+              : progress.longestStreak,
+          completedDates: result.correct
+              ? completedDates
+              : progress.completedDates,
+          achievements: achievements,
+          difficultWords: difficult,
+        ),
       ),
-    );
+    ]);
     await _evaluateRewards(
       child,
       LearningProgress(
@@ -187,15 +188,17 @@ class SupabaseLearningRepository implements LearningRepository {
         wordsLearned: progress.wordsLearned + (result.correct ? 1 : 0),
         dailyCompleted: progress.dailyCompleted + (result.correct ? 1 : 0),
         points: progress.points + (result.correct ? points : 0),
-        lastChallengeDate:
-            result.correct ? challengeDate : progress.lastChallengeDate,
+        lastChallengeDate: result.correct
+            ? challengeDate
+            : progress.lastChallengeDate,
         longestStreak: result.correct
             ? (progress.longestStreak > streak
                   ? progress.longestStreak
                   : streak)
             : progress.longestStreak,
-        completedDates:
-            result.correct ? completedDates : progress.completedDates,
+        completedDates: result.correct
+            ? completedDates
+            : progress.completedDates,
         achievements: achievements,
         difficultWords: difficult,
       ),
@@ -210,8 +213,7 @@ class SupabaseLearningRepository implements LearningRepository {
         .select()
         .eq('account_id', child.id);
     final byId = {
-      for (final row in rows as List<dynamic>)
-        row['reward_id'] as String: row,
+      for (final row in rows as List<dynamic>) row['reward_id'] as String: row,
     };
     return [
       for (final reward in RewardCatalog.rewards)
@@ -235,14 +237,14 @@ class SupabaseLearningRepository implements LearningRepository {
         .eq('account_id', child.id)
         .eq('reward_id', rewardId)
         .maybeSingle();
-    if (row == null ||
-        row['unlocked'] != true ||
-        row['claimed'] == true) {
+    if (row == null || row['unlocked'] != true || row['claimed'] == true) {
       return false;
     }
-    await _client.from('rewards').update({
-      'claimed': true,
-    }).eq('account_id', child.id).eq('reward_id', rewardId);
+    await _client
+        .from('rewards')
+        .update({'claimed': true})
+        .eq('account_id', child.id)
+        .eq('reward_id', rewardId);
     return true;
   }
 

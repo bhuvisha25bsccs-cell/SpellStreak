@@ -53,10 +53,17 @@ class _ListenSpellPageState extends State<ListenSpellPage> {
   }
 
   Future<void> _configureTts() async {
-    await _tts.setLanguage('en-US');
-    await _tts.setSpeechRate(0.42);
-    await _tts.setPitch(1.0);
-    await _tts.setVolume(1.0);
+    try {
+      await _tts.setLanguage('en-US');
+      await _tts.setSpeechRate(0.42);
+      await _tts.setPitch(1.0);
+      await _tts.setVolume(1.0);
+    } on Exception {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Pronunciation is not available on this device.';
+      });
+    }
     _tts.setStartHandler(() {
       if (mounted) setState(() => _speaking = true);
     });

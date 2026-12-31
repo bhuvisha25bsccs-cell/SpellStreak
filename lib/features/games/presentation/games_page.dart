@@ -121,38 +121,44 @@ class _GameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: '$title. $description',
       onTap: onTap,
-      child: PlayfulCard(
-        child: Row(
-          children: [
-            PlayfulIcon(
-              icon: icon,
-              background: color,
-              foreground: foreground,
-              size: 56,
-              iconSize: 30,
-            ),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    description,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
+      child: GestureDetector(
+        onTap: onTap,
+        child: PlayfulCard(
+          child: Row(
+            children: [
+              PlayfulIcon(
+                icon: icon,
+                background: color,
+                foreground: foreground,
+                size: 56,
+                iconSize: 30,
               ),
-            ),
-            const Icon(Icons.chevron_right_rounded),
-          ],
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      description,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
         ),
       ),
     );

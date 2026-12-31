@@ -22,47 +22,64 @@ class AppPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xxl,
-          AppSpacing.xxxl,
-          AppSpacing.xxl,
-          AppSpacing.huge,
-        ),
-        children: [
-          EntranceFade(
-            child: Row(
-              children: [
-                PlayfulIcon(
-                  icon: icon,
-                  background: AppTheme.royalBlue,
-                  foreground: AppTheme.white,
-                  size: 46,
-                  iconSize: 24,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final horizontal = constraints.maxWidth < 600
+              ? AppSpacing.xxl
+              : constraints.maxWidth < 900
+              ? AppSpacing.xxxl
+              : AppSpacing.huge;
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 900),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  horizontal,
+                  AppSpacing.xxxl,
+                  horizontal,
+                  AppSpacing.huge,
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                children: [
+                  EntranceFade(
+                    child: Row(
+                      children: [
+                        PlayfulIcon(
+                          icon: icon,
+                          background: AppTheme.royalBlue,
+                          foreground: AppTheme.white,
+                          size: 46,
+                          iconSize: 24,
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.huge),
+                  EntranceFade(
+                    delay: const Duration(milliseconds: 80),
+                    child: Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(fontWeight: FontWeight.w700, height: 1.15),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxxl),
+                  EntranceFade(
+                    delay: const Duration(milliseconds: 170),
+                    child: child,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.huge),
-          EntranceFade(
-            delay: const Duration(milliseconds: 80),
-            child: Text(
-              subtitle,
-              style: Theme.of(context).textTheme.headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.w700, height: 1.15),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xxxl),
-          EntranceFade(delay: const Duration(milliseconds: 170), child: child),
-        ],
+          );
+        },
       ),
     );
   }

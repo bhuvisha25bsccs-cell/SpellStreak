@@ -196,12 +196,13 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: PageView(
+      body: PageView.builder(
         controller: _controller,
         onPageChanged: (index) => setState(() => _selectedIndex = index),
         physics: const BouncingScrollPhysics(),
-        children: [
-          HomePage(
+        itemCount: _destinations.length,
+        itemBuilder: (context, index) => switch (index) {
+          0 => HomePage(
             account: widget.account,
             profileRepository: widget.profileRepository,
             learningRepository: widget.learningRepository,
@@ -210,12 +211,12 @@ class _AppShellState extends State<AppShell> {
             onStartGames: () => _goTo(2),
             onStartChallenge: _openDailyChallenge,
           ),
-          PracticePage(
+          1 => PracticePage(
             grade: _childGrade,
             account: widget.account,
             learningRepository: widget.learningRepository,
           ),
-          GamesPage(
+          2 => GamesPage(
             onListenSpell: _openListenSpell,
             onMissingLetters: _openMissingLetters,
             onWordScramble: _openWordScramble,
@@ -223,12 +224,12 @@ class _AppShellState extends State<AppShell> {
             onDailyCompetition: _openDailyCompetition,
             onLeaderboard: _openLeaderboard,
           ),
-          StreaksPage(
+          3 => StreaksPage(
             account: widget.account,
             learningRepository: widget.learningRepository,
             profileRepository: widget.profileRepository,
           ),
-          ProfilePage(
+          4 => ProfilePage(
             account: widget.account,
             onLogout: widget.onLogout,
             repository: widget.profileRepository,
@@ -236,18 +237,20 @@ class _AppShellState extends State<AppShell> {
             notificationRepository: widget.notificationRepository,
             onParentDashboard: _openParentDashboard,
           ),
-          ProgressPage(
+          5 => ProgressPage(
             account: widget.account,
             learningRepository: widget.learningRepository,
             profileRepository: widget.profileRepository,
           ),
-        ],
+          _ => const SizedBox.shrink(),
+        },
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _goTo,
         animationDuration: const Duration(milliseconds: 260),
         height: 76,
+        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
         destinations: [
           for (final destination in _destinations)
             NavigationDestination(
