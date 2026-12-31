@@ -15,6 +15,7 @@ abstract interface class CompetitionRepository {
     required int grade,
     required List<CompetitionAnswer> answers,
   });
+  Future<List<LeaderboardEntry>> loadLeaderboard({required int grade});
 }
 
 class CompetitionException implements Exception {

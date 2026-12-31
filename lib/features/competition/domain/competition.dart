@@ -64,4 +64,18 @@ class CompetitionStatus {
       );
 }
 
+class LeaderboardEntry {
+  const LeaderboardEntry({
+    required this.displayName,
+    required this.avatar,
+    required this.verifiedPoints,
+    required this.rank,
+  });
+
+  final String displayName;
+  final String avatar;
+  final int verifiedPoints;
+  final int rank;
+}
+
 enum CompetitionSubmitResult { submitted, duplicate }

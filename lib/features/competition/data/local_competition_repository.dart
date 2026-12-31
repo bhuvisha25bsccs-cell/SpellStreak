@@ -6,15 +6,18 @@ import '../../auth/domain/auth_account.dart';
 import '../../practice/data/repositories/local_practice_repository.dart';
 import '../../practice/domain/entities/practice_word.dart';
 import '../../practice/domain/repositories/practice_repository.dart';
+import '../../profile/domain/profile_repository.dart';
 import '../domain/competition.dart';
 import '../domain/competition_repository.dart';
 
 class LocalCompetitionRepository implements CompetitionRepository {
   LocalCompetitionRepository({
     PracticeRepository? practiceRepository,
+    ProfileRepository? profileRepository,
     FlutterSecureStorage? storage,
   }) : _practiceRepository =
            practiceRepository ?? const LocalPracticeRepository(),
+       _profileRepository = profileRepository,
        _storage =
            storage ??
            const FlutterSecureStorage(
@@ -26,6 +29,7 @@ class LocalCompetitionRepository implements CompetitionRepository {
   static const _pointsPerCorrect = 10;
 
   final PracticeRepository _practiceRepository;
+  final ProfileRepository? _profileRepository;
   final FlutterSecureStorage _storage;
 
   @override
@@ -105,10 +109,26 @@ class LocalCompetitionRepository implements CompetitionRepository {
     }
     final entries = await _readEntries(competition.date, grade);
     entries.removeWhere((entry) => entry.accountId == child.id);
+    var displayName = child.name;
+    var avatar = 'smile';
+    if (_profileRepository != null) {
+      try {
+        final profile = await _profileRepository.loadProfile(
+          requester: child,
+          targetAccountId: child.id,
+        );
+        displayName = profile.name;
+        avatar = profile.avatar;
+      } on ProfilePermissionException {
+        displayName = child.name;
+        avatar = 'smile';
+      }
+    }
     entries.add(
       _CompetitionEntry(
         accountId: child.id,
-        name: child.name,
+        displayName: displayName,
+        avatar: avatar,
         score: verifiedScore,
         completedAt: DateTime.now(),
       ),
@@ -128,6 +148,22 @@ class LocalCompetitionRepository implements CompetitionRepository {
       ),
     );
     return CompetitionSubmitResult.submitted;
+  }
+
+  @override
+  Future<List<LeaderboardEntry>> loadLeaderboard({required int grade}) async {
+    final date = _dateKey(DateTime.now());
+    final entries = await _readEntries(date, grade);
+    entries.sort((a, b) => b.score.compareTo(a.score));
+    return [
+      for (var index = 0; index < entries.length; index++)
+        LeaderboardEntry(
+          displayName: entries[index].displayName,
+          avatar: entries[index].avatar,
+          verifiedPoints: entries[index].score,
+          rank: index + 1,
+        ),
+    ];
   }
 
   Future<List<_CompetitionEntry>> _readEntries(String date, int grade) async {
@@ -172,19 +208,22 @@ class LocalCompetitionRepository implements CompetitionRepository {
 class _CompetitionEntry {
   const _CompetitionEntry({
     required this.accountId,
-    required this.name,
+    required this.displayName,
+    required this.avatar,
     required this.score,
     required this.completedAt,
   });
 
   final String accountId;
-  final String name;
+  final String displayName;
+  final String avatar;
   final int score;
   final DateTime completedAt;
 
   Map<String, Object?> toJson() => {
     'accountId': accountId,
-    'name': name,
+    'displayName': displayName,
+    'avatar': avatar,
     'score': score,
     'completedAt': completedAt.toUtc().toIso8601String(),
   };
@@ -192,7 +231,11 @@ class _CompetitionEntry {
   factory _CompetitionEntry.fromJson(Map<String, dynamic> json) =>
       _CompetitionEntry(
         accountId: json['accountId'] as String,
-        name: json['name'] as String,
+        displayName:
+            json['displayName'] as String? ??
+            json['name'] as String? ??
+            'Learner',
+        avatar: json['avatar'] as String? ?? 'smile',
         score: json['score'] as int,
         completedAt: DateTime.parse(json['completedAt'] as String),
       );

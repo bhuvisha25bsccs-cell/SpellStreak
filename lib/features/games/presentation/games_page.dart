@@ -14,6 +14,7 @@ class GamesPage extends StatelessWidget {
     this.onWordScramble,
     this.onMultipleChoiceQuiz,
     this.onDailyCompetition,
+    this.onLeaderboard,
   });
 
   final VoidCallback? onListenSpell;
@@ -21,6 +22,7 @@ class GamesPage extends StatelessWidget {
   final VoidCallback? onWordScramble;
   final VoidCallback? onMultipleChoiceQuiz;
   final VoidCallback? onDailyCompetition;
+  final VoidCallback? onLeaderboard;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +71,15 @@ class GamesPage extends StatelessWidget {
             description: 'Five words, verified score, and daily rank.',
             color: AppTheme.sunnyYellow,
             onTap: onDailyCompetition,
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          _GameCard(
+            icon: Icons.leaderboard_rounded,
+            title: 'Grade Leaderboard',
+            description: 'See verified daily competition rankings.',
+            color: AppTheme.royalBlue,
+            foreground: AppTheme.white,
+            onTap: onLeaderboard,
           ),
           const SizedBox(height: AppSpacing.xxl),
           _GameCard(
