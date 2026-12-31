@@ -117,6 +117,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> {
         _feedback = 'The answer was checked, but it could not be saved.';
         _saving = false;
       });
+      return;
     }
   }
 

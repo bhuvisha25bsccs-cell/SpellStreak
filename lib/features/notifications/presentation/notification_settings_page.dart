@@ -62,23 +62,33 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     final childId = _selectedChildId;
     if (childId == null || _saving) return;
     setState(() => _saving = true);
-    await widget.repository.saveForChild(
-      guardian: widget.guardian,
-      targetChildId: childId,
-      preferences: _preferences,
-    );
-    final all = await widget.repository.linkedPreferences(widget.guardian);
-    var aggregate = const NotificationPreferences();
-    for (final preferences in all.values) {
-      aggregate = aggregate.copyWith(
-        dailyPractice: aggregate.dailyPractice || preferences.dailyPractice,
-        unfinishedChallenge:
-            aggregate.unfinishedChallenge || preferences.unfinishedChallenge,
-        streak: aggregate.streak || preferences.streak,
-        achievement: aggregate.achievement || preferences.achievement,
+    try {
+      await widget.repository.saveForChild(
+        guardian: widget.guardian,
+        targetChildId: childId,
+        preferences: _preferences,
       );
+      final all = await widget.repository.linkedPreferences(widget.guardian);
+      var aggregate = const NotificationPreferences();
+      for (final preferences in all.values) {
+        aggregate = aggregate.copyWith(
+          dailyPractice: aggregate.dailyPractice || preferences.dailyPractice,
+          unfinishedChallenge:
+              aggregate.unfinishedChallenge || preferences.unfinishedChallenge,
+          streak: aggregate.streak || preferences.streak,
+          achievement: aggregate.achievement || preferences.achievement,
+        );
+      }
+      await NotificationService.sync(aggregate);
+    } on Exception {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _message =
+            'Could not save preferences. Check your connection and try again.';
+      });
+      return;
     }
-    await NotificationService.sync(aggregate);
     if (!mounted) return;
     setState(() {
       _saving = false;

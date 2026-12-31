@@ -36,14 +36,19 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
   }
 
   Future<void> _load() async {
-    final entries = await widget.repository.loadLeaderboard(
-      grade: widget.grade,
-    );
-    if (!mounted) return;
-    setState(() {
-      _entries = entries;
-      _loading = false;
-    });
+    try {
+      final entries = await widget.repository.loadLeaderboard(
+        grade: widget.grade,
+      );
+      if (!mounted) return;
+      setState(() {
+        _entries = entries;
+        _loading = false;
+      });
+    } on Exception {
+      if (!mounted) return;
+      setState(() => _loading = false);
+    }
   }
 
   @override

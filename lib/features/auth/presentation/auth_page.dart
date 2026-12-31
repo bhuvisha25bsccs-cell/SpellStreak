@@ -84,6 +84,11 @@ class _AuthPageState extends State<AuthPage> {
       setState(() => _error = error.message);
     } on supabase.FunctionException catch (error) {
       setState(() => _error = error.toString());
+    } on Exception catch (error) {
+      setState(
+        () => _error =
+            'Network or server error. Check your connection and try again. $error',
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }

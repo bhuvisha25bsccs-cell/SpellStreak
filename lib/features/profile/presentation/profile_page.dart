@@ -88,6 +88,13 @@ class _ProfilePageState extends State<ProfilePage> {
         _error = error.message;
         _loading = false;
       });
+    } on Exception {
+      if (!mounted) return;
+      setState(() {
+        _error =
+            'Could not load profile data. Check your connection and try again.';
+        _loading = false;
+      });
     }
   }
 

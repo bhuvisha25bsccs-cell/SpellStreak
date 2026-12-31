@@ -177,7 +177,9 @@ with check (account_id = auth.uid());
 
 create policy challenge_own_or_guardian_select on public.daily_challenge_status for select
 using (account_id = auth.uid() or public.is_linked_guardian(account_id));
-create policy challenge_child_write on public.daily_challenge_status for all
+create policy challenge_child_insert on public.daily_challenge_status for insert
+with check (account_id = auth.uid());
+create policy challenge_child_update on public.daily_challenge_status for update
 using (account_id = auth.uid())
 with check (account_id = auth.uid());
 
@@ -218,7 +220,15 @@ create table if not exists public.competition_status (
 alter table public.competition_status enable row level security;
 create policy competition_status_own_or_guardian_select on public.competition_status for select
 using (account_id = auth.uid() or public.is_linked_guardian(account_id));
-create policy competition_status_child_write on public.competition_status for all
+create policy competition_status_child_insert on public.competition_status for insert
+with check (
+  account_id = auth.uid()
+  and verified_score = 0
+  and participant_count = 0
+  and rank = 0
+  and completed = false
+);
+create policy competition_status_child_update on public.competition_status for update
 using (account_id = auth.uid())
 with check (
   account_id = auth.uid()

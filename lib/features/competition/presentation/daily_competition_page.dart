@@ -136,6 +136,13 @@ class _DailyCompetitionPageState extends State<DailyCompetitionPage> {
         _feedback = error.message;
         _saving = false;
       });
+    } on Exception {
+      if (!mounted) return;
+      setState(() {
+        _feedback =
+            'Network or server error. Check your connection and try again.';
+        _saving = false;
+      });
     }
   }
 

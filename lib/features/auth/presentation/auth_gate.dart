@@ -53,21 +53,33 @@ class _AuthGateState extends State<AuthGate> {
         widget.learningRepository ?? SupabaseLearningRepository();
     _notificationRepository =
         widget.notificationRepository ??
-        SupabaseNotificationPreferenceRepository(authService: widget.authService);
+        SupabaseNotificationPreferenceRepository(
+          authService: widget.authService,
+        );
     _dailyChallengeRepository =
         widget.dailyChallengeRepository ??
-        SupabaseDailyChallengeRepository(learningRepository: _learningRepository);
+        SupabaseDailyChallengeRepository(
+          learningRepository: _learningRepository,
+        );
     _restore();
   }
 
   Future<void> _restore() async {
-    final account = await widget.authService.restoreSession();
-    if (!mounted) return;
-    setState(() {
-      _account = account;
-      _loading = false;
-    });
-    await _syncNotifications(account);
+    try {
+      final account = await widget.authService.restoreSession();
+      if (!mounted) return;
+      setState(() {
+        _account = account;
+        _loading = false;
+      });
+      if (account != null) await _syncNotifications(account);
+    } on Exception {
+      if (!mounted) return;
+      setState(() {
+        _account = null;
+        _loading = false;
+      });
+    }
   }
 
   Future<void> _syncNotifications(AuthAccount account) async {

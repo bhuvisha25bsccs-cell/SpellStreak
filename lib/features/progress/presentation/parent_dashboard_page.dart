@@ -92,6 +92,12 @@ class _ParentDashboardPageState extends State<ParentDashboardPage> {
         _error = error.message;
         _loading = false;
       });
+    } on Exception {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Could not load parent dashboard. Check your connection and try again.';
+        _loading = false;
+      });
     }
   }
 
