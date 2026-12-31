@@ -167,7 +167,11 @@ class _AppShellState extends State<AppShell> {
             onWordScramble: _openWordScramble,
             onMultipleChoiceQuiz: _openMultipleChoiceQuiz,
           ),
-          const StreaksPage(),
+          StreaksPage(
+            account: widget.account,
+            learningRepository: widget.learningRepository,
+            profileRepository: widget.profileRepository,
+          ),
           ProfilePage(
             account: widget.account,
             onLogout: widget.onLogout,

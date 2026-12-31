@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -60,6 +61,8 @@ class LocalLearningRepository implements LearningRepository {
       dailyCompleted: progress.dailyCompleted + (result.correct ? 1 : 0),
       points: progress.points,
       lastChallengeDate: progress.lastChallengeDate,
+      longestStreak: progress.longestStreak,
+      completedDates: progress.completedDates,
       achievements: achievements,
       difficultWords: difficultWords,
     );
@@ -92,6 +95,10 @@ class LocalLearningRepository implements LearningRepository {
       difficultWords.add(result.word.toLowerCase());
     }
     var streak = progress.streak;
+    final completedDates = [...progress.completedDates];
+    if (result.correct && !completedDates.contains(challengeDate)) {
+      completedDates.add(challengeDate);
+    }
     if (result.correct) {
       final yesterday = _dateKey(
         DateTime.now().subtract(const Duration(days: 1)),
@@ -111,6 +118,10 @@ class LocalLearningRepository implements LearningRepository {
       lastChallengeDate: result.correct
           ? challengeDate
           : progress.lastChallengeDate,
+      longestStreak: result.correct
+          ? max(progress.longestStreak, streak)
+          : progress.longestStreak,
+      completedDates: result.correct ? completedDates : progress.completedDates,
       achievements: achievements,
       difficultWords: difficultWords,
     );
