@@ -15,6 +15,7 @@ import 'package:spellstreak/features/challenge/domain/daily_challenge_repository
 import 'package:spellstreak/features/notifications/domain/notification_preference_repository.dart';
 import 'package:spellstreak/features/notifications/domain/notification_preferences.dart';
 import 'package:spellstreak/features/learning/domain/reward.dart';
+import 'package:spellstreak/features/progress/domain/progress_snapshot.dart';
 
 class _FakeAuthService implements AuthService {
   const _FakeAuthService({this.account});
@@ -133,20 +134,19 @@ class _FakeDailyChallengeRepository implements DailyChallengeRepository {
   Future<DailyChallenge> loadChallenge({
     required AuthAccount child,
     required int grade,
-  }) async =>
-      DailyChallenge(
-        date: '2026-12-31',
-        word: const PracticeWord(
-          word: 'bright',
-          hint: 'Full of light or color.',
-          meaning: 'Full of light or color.',
-          exampleSentence: 'The bright sun warmed the room.',
-          category: 'Describing',
-          grade: 4,
-          difficulty: WordDifficulty.easy,
-        ),
-        grade: grade,
-      );
+  }) async => DailyChallenge(
+    date: '2026-12-31',
+    word: const PracticeWord(
+      word: 'bright',
+      hint: 'Full of light or color.',
+      meaning: 'Full of light or color.',
+      exampleSentence: 'The bright sun warmed the room.',
+      category: 'Describing',
+      grade: 4,
+      difficulty: WordDifficulty.easy,
+    ),
+    grade: grade,
+  );
 
   @override
   Future<DailyChallengeStatus?> loadStatus(AuthAccount child) async => null;
@@ -156,20 +156,17 @@ class _FakeDailyChallengeRepository implements DailyChallengeRepository {
     required AuthAccount child,
     required PracticeResult result,
     required int grade,
-  }) async =>
-      DailyChallengeSaveResult.incorrect;
+  }) async => DailyChallengeSaveResult.incorrect;
 }
 
-class _FakeNotificationRepository
-    implements NotificationPreferenceRepository {
+class _FakeNotificationRepository implements NotificationPreferenceRepository {
   const _FakeNotificationRepository();
 
   @override
   Future<NotificationPreferences> loadForChild({
     required AuthAccount requester,
     required String targetChildId,
-  }) async =>
-      const NotificationPreferences();
+  }) async => const NotificationPreferences();
 
   @override
   Future<void> saveForChild({
@@ -181,8 +178,7 @@ class _FakeNotificationRepository
   @override
   Future<Map<String, NotificationPreferences>> linkedPreferences(
     AuthAccount guardian,
-  ) async =>
-      {};
+  ) async => {};
 }
 
 const _testAccount = AuthAccount(
@@ -227,6 +223,7 @@ void main() {
       ('Games', 'Pick a game and play!'),
       ('Streaks', 'Keep your learning fire glowing!'),
       ('Profile', 'Your spelling adventure'),
+      ('Progress', 'See learning growth one word at a time.'),
       ('Home', 'Hi Test Learner! Ready to learn?'),
     ]) {
       await tester.tap(find.text(destination.$1).last);
@@ -288,6 +285,93 @@ void main() {
         reason: 'Grade $grade needs words',
       );
     }
+  });
+
+  test('progress snapshot calculates accuracy and answer streaks', () {
+    final now = DateTime(2026, 12, 31, 12);
+    final results = [
+      PracticeResult(
+        word: 'cat',
+        answer: 'cat',
+        correct: true,
+        grade: 1,
+        completedAt: DateTime(2026, 12, 31, 9),
+      ),
+      PracticeResult(
+        word: 'sun',
+        answer: 'sun',
+        correct: true,
+        grade: 1,
+        completedAt: DateTime(2026, 12, 31, 10),
+      ),
+      PracticeResult(
+        word: 'book',
+        answer: 'boook',
+        correct: false,
+        grade: 1,
+        completedAt: DateTime(2026, 12, 31, 11),
+      ),
+    ];
+    final snapshot = ProgressSnapshot.fromResults(
+      results: results,
+      words: WordDatabase.words,
+      now: now,
+    );
+
+    expect(snapshot.todayAttempts, 3);
+    expect(snapshot.todayWords, 3);
+    expect(snapshot.todayCorrect, 2);
+    expect(snapshot.todayIncorrect, 1);
+    expect(snapshot.todayAccuracy, closeTo(2 / 3, 0.001));
+    expect(snapshot.correctAnswerStreak, 0);
+    expect(snapshot.incorrectAnswerStreak, 1);
+    expect(snapshot.difficultWords, ['book']);
+  });
+
+  test('reward unlocks at configured milestones', () {
+    const reward = Reward(
+      id: 'test',
+      title: 'Test',
+      description: 'Test reward',
+      kind: RewardKind.points,
+      target: 25,
+      icon: 'points',
+    );
+
+    expect(
+      reward.isUnlocked(
+        const LearningSnapshot(
+          stars: 0,
+          points: 24,
+          wordsLearned: 0,
+          longestStreak: 0,
+          completedDates: 0,
+        ),
+      ),
+      isFalse,
+    );
+    expect(
+      reward.isUnlocked(
+        const LearningSnapshot(
+          stars: 0,
+          points: 25,
+          wordsLearned: 0,
+          longestStreak: 0,
+          completedDates: 0,
+        ),
+      ),
+      isTrue,
+    );
+  });
+
+  test('current streak resets after a missed day', () {
+    const progress = LearningProgress(
+      streak: 4,
+      lastChallengeDate: '2026-12-29',
+    );
+
+    expect(progress.currentStreak(DateTime(2026, 12, 31)), 0);
+    expect(progress.currentStreak(DateTime(2026, 12, 30)), 4);
   });
 
   testWidgets('auth page validates required fields', (tester) async {

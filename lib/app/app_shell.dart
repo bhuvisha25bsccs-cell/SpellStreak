@@ -88,7 +88,6 @@ class _AppShellState extends State<AppShell> {
         builder: (_) => ListenSpellPage(
           account: widget.account,
           learningRepository: widget.learningRepository,
-          notificationRepository: widget.notificationRepository,
           grade: _childGrade,
         ),
       ),
@@ -206,7 +205,6 @@ class _AppShellState extends State<AppShell> {
             account: widget.account,
             profileRepository: widget.profileRepository,
             learningRepository: widget.learningRepository,
-            onParentDashboard: _openParentDashboard,
             dailyChallengeRepository: widget.dailyChallengeRepository,
             onStartPractice: () => _goTo(1),
             onStartGames: () => _goTo(2),
@@ -235,6 +233,8 @@ class _AppShellState extends State<AppShell> {
             onLogout: widget.onLogout,
             repository: widget.profileRepository,
             learningRepository: widget.learningRepository,
+            notificationRepository: widget.notificationRepository,
+            onParentDashboard: _openParentDashboard,
           ),
           ProgressPage(
             account: widget.account,
