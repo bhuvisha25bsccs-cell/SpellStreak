@@ -14,9 +14,11 @@ class HomePage extends StatelessWidget {
   const HomePage({
     super.key,
     this.repository = const LocalPracticeRepository(),
+    this.onStartPractice,
   });
 
   final PracticeRepository repository;
+  final VoidCallback? onStartPractice;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +81,10 @@ class HomePage extends StatelessWidget {
             const SizedBox(height: AppSpacing.xxl),
             EntranceFade(
               delay: const Duration(milliseconds: 300),
-              child: _DailyWordCard(word: word),
+              child: _DailyWordCard(
+                word: word,
+                onStartPractice: onStartPractice,
+              ),
             ),
           ],
         ),
@@ -121,9 +126,10 @@ class _StreakCard extends StatelessWidget {
 }
 
 class _DailyWordCard extends StatelessWidget {
-  const _DailyWordCard({required this.word});
+  const _DailyWordCard({required this.word, this.onStartPractice});
 
   final PracticeWord word;
+  final VoidCallback? onStartPractice;
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +169,10 @@ class _DailyWordCard extends StatelessWidget {
                 ?.copyWith(height: 1.5),
           ),
           const SizedBox(height: AppSpacing.xxl),
-          PlayfulButton(label: 'Start practice', onPressed: () {}),
+          PlayfulButton(
+            label: 'Start practice',
+            onPressed: onStartPractice ?? () {},
+          ),
         ],
       ),
     );

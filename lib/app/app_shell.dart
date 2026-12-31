@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+
+import '../features/games/presentation/games_page.dart';
+import '../features/home/presentation/home_page.dart';
+import '../features/practice/presentation/practice_page.dart';
+import '../features/profile/presentation/profile_page.dart';
+import '../features/streaks/presentation/streaks_page.dart';
+
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  final _controller = PageController();
+  int _selectedIndex = 0;
+
+  static const _destinations = [
+    (icon: Icons.home_rounded, label: 'Home'),
+    (icon: Icons.menu_book_rounded, label: 'Practice'),
+    (icon: Icons.extension_rounded, label: 'Games'),
+    (icon: Icons.local_fire_department_rounded, label: 'Streaks'),
+    (icon: Icons.face_rounded, label: 'Profile'),
+  ];
+
+  void _goTo(int index) {
+    if (index == _selectedIndex) return;
+    _controller.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: PageView(
+        controller: _controller,
+        onPageChanged: (index) => setState(() => _selectedIndex = index),
+        physics: const BouncingScrollPhysics(),
+        children: [
+          HomePage(onStartPractice: () => _goTo(1)),
+          const PracticePage(),
+          const GamesPage(),
+          const StreaksPage(),
+          const ProfilePage(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _goTo,
+        animationDuration: const Duration(milliseconds: 260),
+        height: 76,
+        destinations: [
+          for (final destination in _destinations)
+            NavigationDestination(
+              icon: Icon(destination.icon),
+              selectedIcon: Icon(destination.icon, fill: 1),
+              label: destination.label,
+            ),
+        ],
+      ),
+    );
+  }
+}
