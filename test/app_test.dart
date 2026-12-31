@@ -99,6 +99,14 @@ class _FakeLearningRepository implements LearningRepository {
     required AuthAccount child,
     required PracticeResult result,
   }) async {}
+
+  @override
+  Future<void> saveDailyChallengeResult({
+    required AuthAccount child,
+    required PracticeResult result,
+    required int points,
+    required String challengeDate,
+  }) async {}
 }
 
 const _testAccount = AuthAccount(

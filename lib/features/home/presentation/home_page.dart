@@ -7,6 +7,8 @@ import '../../../core/widgets/playful_button.dart';
 import '../../../core/widgets/playful_card.dart';
 import '../../../core/widgets/playful_icon.dart';
 import '../../auth/domain/auth_account.dart';
+import '../../challenge/domain/daily_challenge.dart';
+import '../../challenge/domain/daily_challenge_repository.dart';
 import '../../learning/domain/learning_progress.dart';
 import '../../learning/domain/learning_repository.dart';
 import '../../practice/data/repositories/local_practice_repository.dart';
@@ -21,17 +23,21 @@ class HomePage extends StatefulWidget {
     required this.account,
     required this.profileRepository,
     required this.learningRepository,
+    required this.dailyChallengeRepository,
     this.repository = const LocalPracticeRepository(),
     this.onStartPractice,
     this.onStartGames,
+    this.onStartChallenge,
   });
 
   final AuthAccount account;
   final ProfileRepository profileRepository;
   final LearningRepository learningRepository;
+  final DailyChallengeRepository dailyChallengeRepository;
   final PracticeRepository repository;
   final VoidCallback? onStartPractice;
   final VoidCallback? onStartGames;
+  final VoidCallback? onStartChallenge;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -42,6 +48,7 @@ class _HomePageState extends State<HomePage> {
   AuthAccount? _selectedChild;
   List<AuthAccount> _children = [];
   LearningProgress _progress = const LearningProgress();
+  DailyChallenge? _dailyChallenge;
   bool _loading = true;
   String? _error;
 
@@ -80,18 +87,25 @@ class _HomePageState extends State<HomePage> {
       targetAccountId: child.id,
     );
     final progress = await widget.learningRepository.loadProgress(child);
+    final challenge = await widget.dailyChallengeRepository.loadChallenge(
+      child: child,
+      grade: profile.grade,
+    );
     if (!mounted) return;
     setState(() {
       _selectedChild = child;
       _profile = profile;
       _progress = progress;
+      _dailyChallenge = challenge;
       _loading = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final word = widget.repository.getDailyWord(grade: _profile?.grade ?? 1);
+    final word =
+        _dailyChallenge?.word ??
+        widget.repository.getDailyWord(grade: _profile?.grade ?? 1);
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       body: SafeArea(
@@ -180,6 +194,7 @@ class _HomePageState extends State<HomePage> {
                   progress: _progress,
                   onStartPractice: widget.onStartPractice,
                   onStartGames: widget.onStartGames,
+                  onStartChallenge: widget.onStartChallenge,
                 ),
               ),
               const SizedBox(height: AppSpacing.xxl),
@@ -342,6 +357,7 @@ class _DailyChallengeCard extends StatelessWidget {
     required this.progress,
     this.onStartPractice,
     this.onStartGames,
+    this.onStartChallenge,
   });
 
   final PracticeWord word;
@@ -349,6 +365,7 @@ class _DailyChallengeCard extends StatelessWidget {
   final LearningProgress progress;
   final VoidCallback? onStartPractice;
   final VoidCallback? onStartGames;
+  final VoidCallback? onStartChallenge;
 
   @override
   Widget build(BuildContext context) {
@@ -415,8 +432,20 @@ class _DailyChallengeCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xxl),
           PlayfulButton(
-            label: 'Start practice',
+            label: 'Start daily challenge',
+            onPressed: onStartChallenge ?? onStartPractice ?? () {},
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          OutlinedButton.icon(
             onPressed: onStartPractice ?? () {},
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: const Text('Start practice'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           OutlinedButton.icon(

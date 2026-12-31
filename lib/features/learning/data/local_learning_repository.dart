@@ -58,10 +58,63 @@ class LocalLearningRepository implements LearningRepository {
       stars: progress.stars + (result.correct ? 1 : 0),
       wordsLearned: progress.wordsLearned + (result.correct ? 1 : 0),
       dailyCompleted: progress.dailyCompleted + (result.correct ? 1 : 0),
+      points: progress.points,
+      lastChallengeDate: progress.lastChallengeDate,
       achievements: achievements,
       difficultWords: difficultWords,
     );
     await _writeProgress(child.id, updatedProgress);
+    await _appendResult(child.id, result);
+  }
+
+  @override
+  Future<void> saveDailyChallengeResult({
+    required AuthAccount child,
+    required PracticeResult result,
+    required int points,
+    required String challengeDate,
+  }) async {
+    if (!child.isChild) {
+      throw ArgumentError.value(
+        child.role,
+        'child.role',
+        'Only a child account can save daily challenges.',
+      );
+    }
+    final progress = await loadProgress(child);
+    final achievements = [...progress.achievements];
+    if (result.correct && !achievements.contains('Daily challenge')) {
+      achievements.add('Daily challenge');
+    }
+    final difficultWords = [...progress.difficultWords];
+    if (!result.correct &&
+        !difficultWords.contains(result.word.toLowerCase())) {
+      difficultWords.add(result.word.toLowerCase());
+    }
+    var streak = progress.streak;
+    if (result.correct) {
+      final yesterday = _dateKey(
+        DateTime.now().subtract(const Duration(days: 1)),
+      );
+      if (progress.lastChallengeDate == yesterday) {
+        streak++;
+      } else if (progress.lastChallengeDate != challengeDate) {
+        streak = 1;
+      }
+    }
+    final updated = LearningProgress(
+      streak: streak,
+      stars: progress.stars + (result.correct ? 1 : 0),
+      wordsLearned: progress.wordsLearned + (result.correct ? 1 : 0),
+      dailyCompleted: progress.dailyCompleted + (result.correct ? 1 : 0),
+      points: progress.points + (result.correct ? points : 0),
+      lastChallengeDate: result.correct
+          ? challengeDate
+          : progress.lastChallengeDate,
+      achievements: achievements,
+      difficultWords: difficultWords,
+    );
+    await _writeProgress(child.id, updated);
     await _appendResult(child.id, result);
   }
 
@@ -89,4 +142,9 @@ class LocalLearningRepository implements LearningRepository {
     decoded[accountId] = accountResults;
     await _storage.write(key: _resultsKey, value: jsonEncode(decoded));
   }
+
+  String _dateKey(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 }

@@ -8,4 +8,10 @@ abstract interface class LearningRepository {
     required AuthAccount child,
     required PracticeResult result,
   });
+  Future<void> saveDailyChallengeResult({
+    required AuthAccount child,
+    required PracticeResult result,
+    required int points,
+    required String challengeDate,
+  });
 }

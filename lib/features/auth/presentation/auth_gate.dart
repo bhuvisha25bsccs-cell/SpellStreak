@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../app/app_shell.dart';
 import '../../learning/data/local_learning_repository.dart';
 import '../../learning/domain/learning_repository.dart';
+import '../../challenge/data/local_daily_challenge_repository.dart';
+import '../../challenge/domain/daily_challenge_repository.dart';
 import '../../profile/data/local_profile_repository.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../domain/auth_account.dart';
@@ -15,11 +17,13 @@ class AuthGate extends StatefulWidget {
     required this.authService,
     this.profileRepository,
     this.learningRepository,
+    this.dailyChallengeRepository,
   });
 
   final AuthService authService;
   final ProfileRepository? profileRepository;
   final LearningRepository? learningRepository;
+  final DailyChallengeRepository? dailyChallengeRepository;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -28,6 +32,7 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   late final ProfileRepository _profileRepository;
   late final LearningRepository _learningRepository;
+  late final DailyChallengeRepository _dailyChallengeRepository;
   AuthAccount? _account;
   bool _loading = true;
 
@@ -39,6 +44,9 @@ class _AuthGateState extends State<AuthGate> {
         LocalProfileRepository(authService: widget.authService);
     _learningRepository =
         widget.learningRepository ?? LocalLearningRepository();
+    _dailyChallengeRepository =
+        widget.dailyChallengeRepository ??
+        LocalDailyChallengeRepository(learningRepository: _learningRepository);
     _restore();
   }
 
@@ -74,6 +82,7 @@ class _AuthGateState extends State<AuthGate> {
       onLogout: _logout,
       profileRepository: _profileRepository,
       learningRepository: _learningRepository,
+      dailyChallengeRepository: _dailyChallengeRepository,
     );
   }
 }

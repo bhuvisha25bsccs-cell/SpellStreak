@@ -5,6 +5,8 @@ import '../features/games/presentation/games_page.dart';
 import '../features/games/presentation/listen_spell_page.dart';
 import '../features/games/presentation/missing_letters_page.dart';
 import '../features/games/presentation/word_scramble_page.dart';
+import '../features/challenge/presentation/daily_challenge_page.dart';
+import '../features/challenge/domain/daily_challenge_repository.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/learning/domain/learning_repository.dart';
 import '../features/practice/presentation/practice_page.dart';
@@ -19,12 +21,14 @@ class AppShell extends StatefulWidget {
     required this.onLogout,
     required this.profileRepository,
     required this.learningRepository,
+    required this.dailyChallengeRepository,
   });
 
   final AuthAccount account;
   final Future<void> Function() onLogout;
   final ProfileRepository profileRepository;
   final LearningRepository learningRepository;
+  final DailyChallengeRepository dailyChallengeRepository;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -74,6 +78,7 @@ class _AppShellState extends State<AppShell> {
         builder: (_) => ListenSpellPage(
           account: widget.account,
           learningRepository: widget.learningRepository,
+          dailyChallengeRepository: widget.dailyChallengeRepository,
           grade: _childGrade,
         ),
       ),
@@ -104,6 +109,18 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  Future<void> _openDailyChallenge() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DailyChallengePage(
+          account: widget.account,
+          repository: widget.dailyChallengeRepository,
+          grade: _childGrade,
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -124,6 +141,7 @@ class _AppShellState extends State<AppShell> {
             learningRepository: widget.learningRepository,
             onStartPractice: () => _goTo(1),
             onStartGames: () => _goTo(2),
+            onStartChallenge: _openDailyChallenge,
           ),
           PracticePage(
             grade: _childGrade,

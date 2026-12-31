@@ -4,6 +4,8 @@ class LearningProgress {
     this.stars = 0,
     this.wordsLearned = 0,
     this.dailyCompleted = 0,
+    this.points = 0,
+    this.lastChallengeDate,
     this.achievements = const [],
     this.difficultWords = const [],
   });
@@ -12,6 +14,8 @@ class LearningProgress {
   final int stars;
   final int wordsLearned;
   final int dailyCompleted;
+  final int points;
+  final String? lastChallengeDate;
   final List<String> achievements;
   final List<String> difficultWords;
 
@@ -23,6 +27,8 @@ class LearningProgress {
     'stars': stars,
     'wordsLearned': wordsLearned,
     'dailyCompleted': dailyCompleted,
+    'points': points,
+    'lastChallengeDate': lastChallengeDate,
     'achievements': achievements,
     'difficultWords': difficultWords,
   };
@@ -33,6 +39,8 @@ class LearningProgress {
         stars: json['stars'] as int? ?? 0,
         wordsLearned: json['wordsLearned'] as int? ?? 0,
         dailyCompleted: json['dailyCompleted'] as int? ?? 0,
+        points: json['points'] as int? ?? 0,
+        lastChallengeDate: json['lastChallengeDate'] as String?,
         achievements: (json['achievements'] as List<dynamic>? ?? const [])
             .map((value) => value as String)
             .toList(),
