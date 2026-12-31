@@ -5,6 +5,7 @@ import '../features/games/presentation/games_page.dart';
 import '../features/games/presentation/listen_spell_page.dart';
 import '../features/games/presentation/missing_letters_page.dart';
 import '../features/games/presentation/word_scramble_page.dart';
+import '../features/games/presentation/multiple_choice_quiz_page.dart';
 import '../features/challenge/presentation/daily_challenge_page.dart';
 import '../features/challenge/domain/daily_challenge_repository.dart';
 import '../features/home/presentation/home_page.dart';
@@ -78,7 +79,6 @@ class _AppShellState extends State<AppShell> {
         builder: (_) => ListenSpellPage(
           account: widget.account,
           learningRepository: widget.learningRepository,
-          dailyChallengeRepository: widget.dailyChallengeRepository,
           grade: _childGrade,
         ),
       ),
@@ -121,6 +121,18 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  Future<void> _openMultipleChoiceQuiz() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MultipleChoiceQuizPage(
+          account: widget.account,
+          learningRepository: widget.learningRepository,
+          grade: _childGrade,
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -139,6 +151,7 @@ class _AppShellState extends State<AppShell> {
             account: widget.account,
             profileRepository: widget.profileRepository,
             learningRepository: widget.learningRepository,
+            dailyChallengeRepository: widget.dailyChallengeRepository,
             onStartPractice: () => _goTo(1),
             onStartGames: () => _goTo(2),
             onStartChallenge: _openDailyChallenge,
@@ -152,6 +165,7 @@ class _AppShellState extends State<AppShell> {
             onListenSpell: _openListenSpell,
             onMissingLetters: _openMissingLetters,
             onWordScramble: _openWordScramble,
+            onMultipleChoiceQuiz: _openMultipleChoiceQuiz,
           ),
           const StreaksPage(),
           ProfilePage(
