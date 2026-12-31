@@ -8,6 +8,7 @@ import '../../practice/domain/entities/practice_result.dart';
 import '../domain/learning_progress.dart';
 import '../domain/learning_repository.dart';
 import '../domain/reward.dart';
+import '../../notifications/data/notification_service.dart';
 
 class LocalLearningRepository implements LearningRepository {
   LocalLearningRepository({FlutterSecureStorage? storage})
@@ -214,6 +215,9 @@ class LocalLearningRepository implements LearningRepository {
       final wasClaimed = status.claimed;
       final unlocked = status.reward.isUnlocked(snapshot);
       account[status.reward.id] = {'unlocked': unlocked, 'claimed': wasClaimed};
+      if (unlocked && !status.unlocked) {
+        await NotificationService.showAchievement();
+      }
     }
     decoded[child.id] = account;
     await _storage.write(key: _rewardsKey, value: jsonEncode(decoded));

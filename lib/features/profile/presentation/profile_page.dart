@@ -9,6 +9,8 @@ import '../../auth/domain/auth_account.dart';
 import '../../learning/domain/learning_repository.dart';
 import '../../learning/domain/learning_progress.dart';
 import '../../learning/domain/reward.dart';
+import '../../notifications/domain/notification_preference_repository.dart';
+import '../../notifications/presentation/notification_settings_page.dart';
 import '../domain/child_profile.dart';
 import '../domain/profile_repository.dart';
 
@@ -19,6 +21,7 @@ class ProfilePage extends StatefulWidget {
     required this.onLogout,
     required this.repository,
     required this.learningRepository,
+    required this.notificationRepository,
     this.onParentDashboard,
   });
 
@@ -26,6 +29,7 @@ class ProfilePage extends StatefulWidget {
   final Future<void> Function() onLogout;
   final ProfileRepository repository;
   final LearningRepository learningRepository;
+  final NotificationPreferenceRepository notificationRepository;
   final VoidCallback? onParentDashboard;
 
   @override
@@ -157,6 +161,7 @@ class _ProfilePageState extends State<ProfilePage> {
               onManage: _manageChild,
               onLogout: widget.onLogout,
               onParentDashboard: widget.onParentDashboard,
+              notificationRepository: widget.notificationRepository,
             ),
     );
   }
@@ -347,6 +352,7 @@ class _GuardianProfileContent extends StatelessWidget {
     required this.onManage,
     required this.onLogout,
     required this.onParentDashboard,
+    required this.notificationRepository,
   });
 
   final AuthAccount account;
@@ -354,6 +360,7 @@ class _GuardianProfileContent extends StatelessWidget {
   final Future<void> Function(AuthAccount) onManage;
   final Future<void> Function() onLogout;
   final VoidCallback? onParentDashboard;
+  final NotificationPreferenceRepository notificationRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -412,6 +419,32 @@ class _GuardianProfileContent extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
           ],
+        const SizedBox(height: AppSpacing.xxl),
+        PlayfulCard(
+          child: ListTile(
+            leading: const PlayfulIcon(
+              icon: Icons.notifications_rounded,
+              background: AppTheme.skyBlue,
+              foreground: AppTheme.ink,
+            ),
+            title: const Text('Notification settings'),
+            subtitle: const Text(
+              'Parent-controlled reminders for linked children.',
+            ),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () async {
+              await showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => NotificationSettingsPage(
+                  guardian: account,
+                  children: children,
+                  repository: notificationRepository,
+                ),
+              );
+            },
+          ),
+        ),
         const SizedBox(height: AppSpacing.xxl),
         FilledButton.icon(
           onPressed: onLogout,

@@ -7,6 +7,7 @@ import '../../../core/widgets/playful_button.dart';
 import '../../../core/widgets/playful_card.dart';
 import '../../../core/widgets/playful_icon.dart';
 import '../../auth/domain/auth_account.dart';
+import '../../notifications/data/notification_service.dart';
 import '../../practice/domain/entities/practice_result.dart';
 import '../domain/daily_challenge.dart';
 import '../domain/daily_challenge_repository.dart';
@@ -60,6 +61,9 @@ class _DailyChallengePageState extends State<DailyChallengePage> {
       _status = status;
       _loading = false;
     });
+    await NotificationService.setUnfinishedChallenge(
+      status == null || !status.completed,
+    );
   }
 
   Future<void> _submit() async {
@@ -100,8 +104,12 @@ class _DailyChallengePageState extends State<DailyChallengePage> {
         _saving = false;
       });
       if (saveResult == DailyChallengeSaveResult.correct) {
+        await NotificationService.setUnfinishedChallenge(false);
         final status = await widget.repository.loadStatus(widget.account);
         if (mounted) setState(() => _status = status);
+      }
+      if (saveResult == DailyChallengeSaveResult.incorrect) {
+        await NotificationService.setUnfinishedChallenge(true);
       }
     } on Exception {
       if (!mounted) return;

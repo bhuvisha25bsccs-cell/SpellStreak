@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../app/app_shell.dart';
 import '../../learning/data/local_learning_repository.dart';
 import '../../learning/domain/learning_repository.dart';
+import '../../notifications/data/local_notification_preference_repository.dart';
+import '../../notifications/data/notification_service.dart';
+import '../../notifications/domain/notification_preference_repository.dart';
+import '../../notifications/domain/notification_preferences.dart';
 import '../../challenge/data/local_daily_challenge_repository.dart';
 import '../../challenge/domain/daily_challenge_repository.dart';
 import '../../profile/data/local_profile_repository.dart';
@@ -17,12 +21,14 @@ class AuthGate extends StatefulWidget {
     required this.authService,
     this.profileRepository,
     this.learningRepository,
+    this.notificationRepository,
     this.dailyChallengeRepository,
   });
 
   final AuthService authService;
   final ProfileRepository? profileRepository;
   final LearningRepository? learningRepository;
+  final NotificationPreferenceRepository? notificationRepository;
   final DailyChallengeRepository? dailyChallengeRepository;
 
   @override
@@ -32,6 +38,7 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   late final ProfileRepository _profileRepository;
   late final LearningRepository _learningRepository;
+  late final NotificationPreferenceRepository _notificationRepository;
   late final DailyChallengeRepository _dailyChallengeRepository;
   AuthAccount? _account;
   bool _loading = true;
@@ -44,6 +51,9 @@ class _AuthGateState extends State<AuthGate> {
         LocalProfileRepository(authService: widget.authService);
     _learningRepository =
         widget.learningRepository ?? LocalLearningRepository();
+    _notificationRepository =
+        widget.notificationRepository ??
+        LocalNotificationPreferenceRepository(authService: widget.authService);
     _dailyChallengeRepository =
         widget.dailyChallengeRepository ??
         LocalDailyChallengeRepository(learningRepository: _learningRepository);
@@ -57,6 +67,30 @@ class _AuthGateState extends State<AuthGate> {
       _account = account;
       _loading = false;
     });
+    await _syncNotifications(account);
+  }
+
+  Future<void> _syncNotifications(AuthAccount account) async {
+    if (account.isGuardian) {
+      final all = await _notificationRepository.linkedPreferences(account);
+      var aggregate = const NotificationPreferences();
+      for (final preferences in all.values) {
+        aggregate = aggregate.copyWith(
+          dailyPractice: aggregate.dailyPractice || preferences.dailyPractice,
+          unfinishedChallenge:
+              aggregate.unfinishedChallenge || preferences.unfinishedChallenge,
+          streak: aggregate.streak || preferences.streak,
+          achievement: aggregate.achievement || preferences.achievement,
+        );
+      }
+      await NotificationService.sync(aggregate);
+    } else {
+      final preferences = await _notificationRepository.loadForChild(
+        requester: account,
+        targetChildId: account.id,
+      );
+      await NotificationService.sync(preferences);
+    }
   }
 
   Future<void> _logout() async {
@@ -74,7 +108,10 @@ class _AuthGateState extends State<AuthGate> {
     if (account == null) {
       return AuthPage(
         authService: widget.authService,
-        onAuth: (account) => setState(() => _account = account),
+        onAuth: (account) async {
+          setState(() => _account = account);
+          await _syncNotifications(account);
+        },
       );
     }
     return AppShell(
@@ -82,6 +119,7 @@ class _AuthGateState extends State<AuthGate> {
       onLogout: _logout,
       profileRepository: _profileRepository,
       learningRepository: _learningRepository,
+      notificationRepository: _notificationRepository,
       dailyChallengeRepository: _dailyChallengeRepository,
     );
   }

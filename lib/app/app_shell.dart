@@ -19,6 +19,7 @@ import '../features/profile/presentation/profile_page.dart';
 import '../features/streaks/presentation/streaks_page.dart';
 import '../features/progress/presentation/progress_page.dart';
 import '../features/progress/presentation/parent_dashboard_page.dart';
+import '../features/notifications/domain/notification_preference_repository.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -28,6 +29,7 @@ class AppShell extends StatefulWidget {
     required this.profileRepository,
     required this.learningRepository,
     required this.dailyChallengeRepository,
+    required this.notificationRepository,
   });
 
   final AuthAccount account;
@@ -35,6 +37,7 @@ class AppShell extends StatefulWidget {
   final ProfileRepository profileRepository;
   final LearningRepository learningRepository;
   final DailyChallengeRepository dailyChallengeRepository;
+  final NotificationPreferenceRepository notificationRepository;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -85,6 +88,7 @@ class _AppShellState extends State<AppShell> {
         builder: (_) => ListenSpellPage(
           account: widget.account,
           learningRepository: widget.learningRepository,
+          notificationRepository: widget.notificationRepository,
           grade: _childGrade,
         ),
       ),

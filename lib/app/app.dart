@@ -4,6 +4,7 @@ import '../core/theme/app_theme.dart';
 import '../features/auth/data/local_auth_service.dart';
 import '../features/auth/domain/auth_service.dart';
 import '../features/auth/presentation/auth_gate.dart';
+import '../features/notifications/domain/notification_preference_repository.dart';
 import '../features/challenge/domain/daily_challenge_repository.dart';
 import '../features/learning/domain/learning_repository.dart';
 import '../features/profile/domain/profile_repository.dart';
@@ -14,12 +15,14 @@ class SpellStreakApp extends StatelessWidget {
     this.authService,
     this.profileRepository,
     this.learningRepository,
+    this.notificationRepository,
     this.dailyChallengeRepository,
   });
 
   final AuthService? authService;
   final ProfileRepository? profileRepository;
   final LearningRepository? learningRepository;
+  final NotificationPreferenceRepository? notificationRepository;
   final DailyChallengeRepository? dailyChallengeRepository;
 
   @override
@@ -34,6 +37,7 @@ class SpellStreakApp extends StatelessWidget {
         authService: authService ?? LocalAuthService(),
         profileRepository: profileRepository,
         learningRepository: learningRepository,
+        notificationRepository: notificationRepository,
         dailyChallengeRepository: dailyChallengeRepository,
       ),
     );
