@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../features/auth/domain/auth_account.dart';
 import '../features/games/presentation/games_page.dart';
 import '../features/games/presentation/listen_spell_page.dart';
+import '../features/games/presentation/missing_letters_page.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/learning/domain/learning_repository.dart';
 import '../features/practice/presentation/practice_page.dart';
@@ -78,6 +79,18 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  Future<void> _openMissingLetters() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MissingLettersPage(
+          account: widget.account,
+          learningRepository: widget.learningRepository,
+          grade: _childGrade,
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -104,7 +117,10 @@ class _AppShellState extends State<AppShell> {
             account: widget.account,
             learningRepository: widget.learningRepository,
           ),
-          GamesPage(onListenSpell: _openListenSpell),
+          GamesPage(
+            onListenSpell: _openListenSpell,
+            onMissingLetters: _openMissingLetters,
+          ),
           const StreaksPage(),
           ProfilePage(
             account: widget.account,

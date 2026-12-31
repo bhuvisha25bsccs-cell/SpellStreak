@@ -7,9 +7,10 @@ import '../../../core/widgets/playful_card.dart';
 import '../../../core/widgets/playful_icon.dart';
 
 class GamesPage extends StatelessWidget {
-  const GamesPage({super.key, this.onListenSpell});
+  const GamesPage({super.key, this.onListenSpell, this.onMissingLetters});
 
   final VoidCallback? onListenSpell;
+  final VoidCallback? onMissingLetters;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +26,14 @@ class GamesPage extends StatelessWidget {
             description: 'Hear a word, then type the spelling.',
             color: AppTheme.skyBlue,
             onTap: onListenSpell,
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          _GameCard(
+            icon: Icons.text_fields_rounded,
+            title: 'Missing Letters',
+            description: 'Choose the letters that complete the word.',
+            color: AppTheme.sunnyYellow,
+            onTap: onMissingLetters,
           ),
           const SizedBox(height: AppSpacing.xxl),
           _GameCard(
